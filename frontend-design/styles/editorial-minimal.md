@@ -1,6 +1,6 @@
 # Editorial minimal
 
-Референсы: littlewebsite.co, bleibtgleich.dev, jasonbergh.com, noth.in
+Референсы: littlewebsite.co, bleibtgleich.dev, jasonbergh.com, noth.in · Из ревью вкуса: pentagram.com, wearecollins.com, whitney.org, cooperhewitt.org, pudding.cool, every.to (подробно в `references/gallery.md`)
 
 ## Настроение
 Тихо, уверенно, как хороший журнал. Почти ничего лишнего: типографика и пустое пространство делают всю работу.

@@ -1,6 +1,6 @@
 # Тёплый бренд / hospitality / товары
 
-Референсы: houseofhoney.com, tacaloa.com
+Референсы: houseofhoney.com, tacaloa.com · Из ревью вкуса: graza.co, liquiddeath.com, muuto.com, chambresdamis.be (подробно в `references/gallery.md`)
 
 ## Настроение
 Тепло, чувственно, с характером места. Фото и типографика рассказывают историю, а не продают в лоб.

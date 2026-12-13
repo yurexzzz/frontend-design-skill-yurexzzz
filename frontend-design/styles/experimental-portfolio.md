@@ -1,6 +1,6 @@
 # Experimental / креативное портфолио
 
-Референсы: felixpeault.com, arch.bard.edu, amoscimpean.com, herasymenkox.com (также milkinside, premotio)
+Референсы: felixpeault.com, arch.bard.edu, amoscimpean.com, herasymenkox.com (также milkinside, premotio) · Из ревью вкуса: instrument.com, 12ft.studio, dateofbirth.com.au, futurefonts.xyz, motherlondon.com, readymag.com (подробно в `references/gallery.md`)
 
 ## Настроение
 Смело, авторски, с риском. Сайт сам является работой. Правила сетки нарушаются осознанно.

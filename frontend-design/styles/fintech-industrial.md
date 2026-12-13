@@ -1,6 +1,6 @@
 # Fintech / crypto / индустриальный B2B
 
-Референсы: quill.finance, unitedcarriers.com
+Референсы: quill.finance, unitedcarriers.com · Из ревью вкуса: anduril.com (подробно в `references/gallery.md`)
 
 ## Настроение
 Технологично и надёжно. Ощущение точности и масштаба, без «казино-неона».

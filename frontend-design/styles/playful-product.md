@@ -1,6 +1,6 @@
 # Playful / дружелюбный AI-продукт
 
-Референсы: heyclicky.com, cofounder.co, orchid.ai
+Референсы: heyclicky.com, cofounder.co, orchid.ai · Из ревью вкуса: diabrowser.com, posthog.com, craft.do, clay.com, buttondown.com, gumroad.com, lottiefiles.com (подробно в `references/gallery.md`)
 
 ## Настроение
 Тёплый, человечный, немного ироничный. Продукт как «друг» или «помощник», а не корпоративная машина.

@@ -1,6 +1,6 @@
 # Modern SaaS / AI-продукт
 
-Референсы: plnty.app, ploy.ai, byq.supply, framer.com (AI Workflows)
+Референсы: plnty.app, ploy.ai, byq.supply, framer.com (AI Workflows) · Из ревью вкуса: cal.com, attio.com, baseten.co, rayon.design, subframe.com, gsap.com (подробно в `references/gallery.md`)
 
 ## Настроение
 Уверенно, чисто, «дорого без украшений». Продукт — главный визуал, типографика крупная и плотная.
