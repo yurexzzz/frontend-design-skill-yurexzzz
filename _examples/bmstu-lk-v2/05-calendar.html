@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Календарь — кабинет студента МГТУ</title>
+<!-- Референсы-продукты: Notion Calendar / Cron (сетка времени, мини-месяц, выделение мышью для личного события), Fantastical (ввод естественным языком), Things 3 (тихий светлый UI).
+     Плотность: плотная; контраст: мягкий; температура: тёплая бумага; шрифт: Inter-подобный Geologica + JetBrains Mono; углы: 8px; motion: минимальный. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbfaf7; --side:#f4f2ec; --line:#e7e3d9; --text:#25231f; --muted:#7c776c; --accent:#e5533d; --hover:#efece4;
+  --lec:#3d6bf2; --sem:#1d9e6b; --lab:#e08a1e; --cons:#9a5be0; --mine:#e5533d;
+  --font:"Geologica",system-ui,sans-serif; --mono:"JetBrains Mono",monospace;
+  --hour:56px; --r:8px;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13px;line-height:1.4;display:grid;grid-template-columns:264px 1fr;overflow:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lec);outline-offset:1px}
+/* сайдбар */
+aside{background:var(--side);border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:18px;overflow:auto}
+.me{display:flex;align-items:center;gap:10px}
+.me .a{width:30px;height:30px;border-radius:8px;background:var(--text);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+.me small{display:block;color:var(--muted)}
+.quick{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:8px 10px}
+.quick input{border:0;outline:none;flex:1;min-width:0;background:none}
+.quick kbd{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.mini h4,.sec h4{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;display:flex;justify-content:space-between}
+.mm{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px;font-size:12px}
+.mm span{padding:4px 0;border-radius:6px}
+.mm .dw{color:var(--muted);font-size:11px}
+.mm .o{color:#bbb5a6}
+.mm .wk{background:var(--hover)}
+.mm .td{background:var(--accent);color:#fff;font-weight:700}
+.mm .ex{box-shadow:inset 0 -2px 0 var(--cons)}
+.cal-l label{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:6px;cursor:pointer}
+.cal-l label:hover{background:var(--hover)}
+.cal-l input{appearance:none;width:14px;height:14px;border-radius:4px;border:2px solid var(--c);margin:0;cursor:pointer}
+.cal-l input:checked{background:var(--c)}
+.dl{display:grid;gap:4px}
+.dl div{display:flex;justify-content:space-between;gap:8px;padding:6px;border-radius:6px}
+.dl div:hover{background:var(--hover)}
+.dl b{font-weight:500}
+.dl .hot{color:var(--accent);font-weight:600;font-family:var(--mono);font-size:12px}
+/* основная область */
+.main{display:grid;grid-template-rows:auto auto 1fr;min-width:0;height:100vh}
+.tb{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tb h1{font-size:18px;font-weight:600;letter-spacing:-.01em;margin-right:8px}
+.tb .par{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--hover)}
+.b{border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:6px 12px;cursor:pointer;font-weight:500;transition:background .12s}
+.b:hover{background:var(--hover)}
+.b:active{transform:translateY(1px)}
+.b:disabled{opacity:.4;cursor:not-allowed}
+.b.ic{padding:6px 9px}
+.sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:6px 12px;cursor:pointer;font-weight:500}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--text);color:#fff}
+.heads{display:grid;grid-template-columns:56px repeat(var(--n),1fr);border-bottom:1px solid var(--line)}
+.heads div{padding:8px 10px;font-weight:500;color:var(--muted)}
+.heads b{font-size:20px;font-weight:600;color:var(--text);margin-left:4px}
+.heads .td b{background:var(--accent);color:#fff;border-radius:8px;padding:0 6px}
+.scroll{overflow:auto;position:relative}
+.grid{display:grid;grid-template-columns:56px repeat(var(--n),1fr);position:relative}
+.hrs div{height:var(--hour);font-family:var(--mono);font-size:10px;color:var(--muted);text-align:right;padding-right:8px;transform:translateY(-6px)}
+.col{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--hour));cursor:crosshair;touch-action:none}
+.col.td{background-color:#fff8f3}
+.ev{position:absolute;left:3px;right:3px;border-radius:6px;padding:4px 7px;font-size:12px;line-height:1.25;overflow:hidden;cursor:pointer;border:0;text-align:left;background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 75%,#000);border-left:3px solid var(--c);transition:filter .12s}
+.ev:hover{filter:brightness(.97)}
+.ev b{display:block;font-weight:600}
+.ev.past{opacity:.5}
+.ev.sel{box-shadow:0 0 0 2px var(--c)}
+.ev.mine{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,#fff) 0 6px,color-mix(in srgb,var(--c) 22%,#fff) 6px 12px)}
+.ev.ghost{opacity:.7;pointer-events:none;border:1px dashed var(--c);border-left-width:3px}
+.now{position:absolute;left:0;right:0;height:2px;background:var(--accent);z-index:3;pointer-events:none}
+.now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+/* панель деталей */
+.det{position:fixed;right:16px;top:64px;width:320px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 40px -16px rgb(40 30 10 / .25);padding:16px;display:none;z-index:20}
+.det.on{display:block}
+.det h3{font-size:17px;font-weight:600;margin:6px 0 12px;line-height:1.25}
+.det dl{display:grid;grid-template-columns:20px 1fr;gap:8px;margin-bottom:14px}
+.det dt{color:var(--muted)}
+.det .acts{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:600;color:var(--c)}
+.chip::before{content:"";width:8px;height:8px;border-radius:3px;background:var(--c)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,80px);background:var(--text);color:#fff;padding:9px 14px;border-radius:var(--r);font-weight:500;transition:transform .25s;z-index:30}
+.toast.on{transform:translate(-50%,0)}
+@media (max-width:900px){
+  body{grid-template-columns:minmax(0,1fr);overflow:auto}aside{display:none}.tb{gap:6px;padding:8px 10px}.tb .par{display:none}.heads div{padding:6px 4px;font-size:12px}.heads b{font-size:15px}.main{height:100dvh}
+  .det{left:12px;right:12px;width:auto;top:auto;bottom:12px}.tb h1{font-size:16px}.hide-m{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside aria-label="Боковая панель">
+  <div class="me"><span class="a" id="ava"></span><div><b id="nm"></b><small id="gr"></small></div></div>
+  <label class="quick"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 2v10M2 7h10"/></svg><input id="nl" placeholder="«Чт 15:55 готовлюсь к РК»" aria-label="Быстро добавить событие"><kbd>↵</kbd></label>
+  <div class="mini"><h4>Декабрь 2026</h4><div class="mm" id="mm"></div></div>
+  <div class="sec cal-l"><h4>Календари</h4>
+    <label style="--c:var(--lec)"><input type="checkbox" checked data-k="lec">Лекции</label>
+    <label style="--c:var(--sem)"><input type="checkbox" checked data-k="sem">Семинары</label>
+    <label style="--c:var(--lab)"><input type="checkbox" checked data-k="lab">Лабораторные</label>
+    <label style="--c:var(--cons)"><input type="checkbox" checked data-k="cons">Консультации</label>
+    <label style="--c:var(--mine)"><input type="checkbox" checked data-k="mine">Личное</label>
+  </div>
+  <div class="sec"><h4>Дедлайны</h4><div class="dl" id="dl"></div></div>
+  <div class="sec"><h4>Экзамены</h4><div class="dl" id="ex"></div></div>
+</aside>
+
+<div class="main">
+  <div class="tb">
+    <h1>14–19 декабря</h1><span class="par" id="par"></span>
+    <span class="sp"></span>
+    <div class="seg" id="pw" role="group" aria-label="Тип недели"><button data-p="ch" aria-pressed="false">Числ.</button><button data-p="zn" aria-pressed="true">Знам.</button></div>
+    <div class="seg" id="view" role="group" aria-label="Вид"><button data-n="1" aria-pressed="false">День</button><button data-n="6" aria-pressed="true">Неделя</button></div>
+    <button class="b hide-m" id="clash">Проверить накладки</button>
+    <button class="b hide-m" onclick="toast('Экспортировано в schedule.ics')">.ics</button>
+  </div>
+  <div class="heads" id="heads"></div>
+  <div class="scroll" id="scroll"><div class="grid" id="grid"></div></div>
+</div>
+
+<div class="det" id="det" role="dialog" aria-label="Подробности"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script>
+const D = LK, $ = s => document.querySelector(s), S = D.slots, H0 = 8, H1 = 20;
+const hour = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hour'));
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2000); };
+const fmt = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+$('#ava').textContent = D.student.initials; $('#nm').textContent = D.student.name; $('#gr').textContent = D.student.group + ' · ' + D.student.course + ' курс';
+$('#par').textContent = `неделя ${D.today.week} · ${D.parityName(D.today.parity)}`;
+
+// мини-месяц: декабрь 2026 начинается со вторника
+let mm = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d => `<span class="dw">${d}</span>`).join('') + '<span class="o">30</span>';
+for (let i = 1; i <= 31; i++) mm += `<span class="${i === 14 ? 'td' : i >= 15 && i <= 20 ? 'wk' : ''}">${i}</span>`;
+mm += '<span class="o">1</span><span class="o">2</span><span class="o">3</span>';
+$('#mm').innerHTML = mm;
+$('#dl').innerHTML = D.deadlines.map(d => `<div><b>${d.what}</b><span class="${d.left <= 2 ? 'hot' : ''}" style="font-family:var(--mono);font-size:12px">${d.due}</span></div>`).join('');
+$('#ex').innerHTML = D.exams.map(e => `<div><b>${e.subj}</b><span style="font-family:var(--mono);font-size:12px">${e.date}</span></div>`).join('');
+
+let par = D.today.parity, n = 6, hidden = new Set(), selected = null;
+const mine = [{ d: 2, a: D.toMin('15:55'), b: D.toMin('17:25'), title: 'Собрание группы, 412ю' }];
+const colors = { lec: 'var(--lec)', sem: 'var(--sem)', lab: 'var(--lab)', cons: 'var(--cons)', mine: 'var(--mine)' };
+const y = m => (m - H0 * 60) / 60 * hour();
+const days = () => n === 1 ? [D.today.d] : [0, 1, 2, 3, 4, 5];
+
+function render() {
+  document.documentElement.style.setProperty('--n', days().length);
+  $('#heads').innerHTML = '<div></div>' + days().map(d => `<div class="${d === D.today.d ? 'td' : ''}">${D.days[d]}<b>${D.dates[d]}</b></div>`).join('');
+  let h = '<div class="hrs">' + Array.from({ length: H1 - H0 }, (_, i) => `<div>${i ? fmt((H0 + i) * 60) : ''}</div>`).join('') + '</div>';
+  days().forEach(d => {
+    h += `<div class="col ${d === D.today.d ? 'td' : ''}" data-d="${d}">`;
+    D.dayLessons(d, par).forEach(l => { const k = D.kinds[l.kind]; if (hidden.has(k)) return; const a = D.toMin(S[l.s][0]), b = D.toMin(S[l.s][1]);
+      const past = par === D.today.parity && (d < D.today.d || (d === D.today.d && D.status(l) === 'done'));
+      h += `<button class="ev ${past ? 'past' : ''} ${selected === 'l' + D.lessons.indexOf(l) ? 'sel' : ''}" style="--c:${colors[k]};top:${y(a)}px;height:${y(b) - y(a) - 2}px" data-les="${D.lessons.indexOf(l)}"><b>${l.title}</b>${fmt(a)}–${fmt(b)} · ${l.room}</button>`; });
+    if (!hidden.has('mine')) mine.filter(m => m.d === d).forEach((m, i) => h += `<button class="ev mine" style="--c:var(--mine);top:${y(m.a)}px;height:${y(m.b) - y(m.a) - 2}px" data-mine="${mine.indexOf(m)}"><b>${m.title}</b>${fmt(m.a)}–${fmt(m.b)}</button>`);
+    if (d === D.today.d) h += `<div class="now" style="top:${y(D.toMin(D.today.now))}px"></div>`;
+    h += '</div>';
+  });
+  $('#grid').innerHTML = h;
+}
+render();
+$('#scroll').scrollTop = y(D.toMin('09:30'));
+
+const seg = (id, fn) => $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b); render(); };
+seg('#pw', b => par = b.dataset.p); seg('#view', b => n = +b.dataset.n);
+document.querySelectorAll('.cal-l input').forEach(c => c.onchange = () => { c.checked ? hidden.delete(c.dataset.k) : hidden.add(c.dataset.k); render(); });
+
+// детали
+const det = $('#det');
+document.addEventListener('click', e => {
+  const l = e.target.closest('[data-les]'), m = e.target.closest('[data-mine]');
+  if (l) { const x = D.lessons[+l.dataset.les], k = D.kinds[x.kind]; selected = 'l' + l.dataset.les; render();
+    det.innerHTML = `<span class="chip" style="--c:${colors[k]}">${x.kind}</span><h3>${x.title}</h3><dl><dt>🕘</dt><dd>${D.daysLong[x.d]}, ${S[x.s][0]}–${S[x.s][1]}<br><span style="color:var(--muted)">${x.parity === 'all' ? 'каждую неделю' : 'только ' + D.parityName(x.parity)}</span></dd><dt>📍</dt><dd>${x.room}, ${D.buildings[x.b]}</dd><dt>👤</dt><dd>${x.teacher}</dd></dl>
+      <div class="acts"><button class="b" onclick="toast('Маршрут: ${D.walkMin('ГУК', x.b)} мин пешком')">Маршрут</button><button class="b" onclick="toast('Напоминание за 10 минут')">Напомнить</button><button class="b ic" onclick="det.classList.remove('on')" aria-label="Закрыть">✕</button></div>`;
+    det.classList.add('on'); return; }
+  if (m) { const x = mine[+m.dataset.mine]; det.innerHTML = `<span class="chip" style="--c:var(--mine)">Личное</span><h3>${x.title}</h3><dl><dt>🕘</dt><dd>${D.daysLong[x.d]}, ${fmt(x.a)}–${fmt(x.b)}</dd></dl><div class="acts"><button class="b" id="del">Удалить</button><button class="b ic" onclick="det.classList.remove('on')" aria-label="Закрыть">✕</button></div>`;
+    det.classList.add('on'); $('#del').onclick = () => { mine.splice(+m.dataset.mine, 1); det.classList.remove('on'); render(); toast('Событие удалено'); }; return; }
+  if (!e.target.closest('#det') && !e.target.closest('.col')) { det.classList.remove('on'); if (selected) { selected = null; render(); } }
+});
+
+// выделение мышью — новое личное событие (шаг 15 мин)
+let dr = null;
+$('#grid').addEventListener('pointerdown', e => {
+  const col = e.target.closest('.col'); if (!col || e.target.closest('.ev')) return;
+  const r = col.getBoundingClientRect(), snap = py => Math.round(((py - r.top) / hour() * 60 + H0 * 60) / 15) * 15;
+  const a = snap(e.clientY), g = document.createElement('div'); g.className = 'ev ghost mine'; g.style.setProperty('--c', 'var(--mine)'); col.append(g);
+  dr = { col, a, b: a + 60, g, snap }; draw(); col.setPointerCapture(e.pointerId);
+});
+const draw = () => { const { a, b, g } = dr, lo = Math.min(a, b), hi = Math.max(a, b); g.style.top = y(lo) + 'px'; g.style.height = y(hi) - y(lo) + 'px'; g.innerHTML = `<b>Новое событие</b>${fmt(lo)}–${fmt(hi)}`; };
+$('#grid').addEventListener('pointermove', e => { if (!dr) return; dr.b = Math.max(dr.snap(e.clientY), dr.a + 15); draw(); });
+$('#grid').addEventListener('pointerup', () => {
+  if (!dr) return; const { col, a, b, g } = dr; g.remove(); dr = null;
+  const d = +col.dataset.d, title = 'Подготовка';
+  const clash = D.dayLessons(d, par).find(l => D.toMin(S[l.s][0]) < b && D.toMin(S[l.s][1]) > a);
+  mine.push({ d, a, b, title }); render(); toast(clash ? `Добавлено, но накладывается на «${clash.title}»` : `Событие ${fmt(a)}–${fmt(b)} добавлено`);
+});
+
+// быстрое добавление: «Чт 15:55 готовлюсь к РК»
+$('#nl').onkeydown = e => {
+  if (e.key !== 'Enter') return; const v = e.target.value, dn = D.days.findIndex(d => v.toLowerCase().includes(d.toLowerCase())), tm = v.match(/(\d{1,2}):(\d{2})/);
+  if (dn < 0 || !tm) { toast('Нужны день и время, например «Чт 15:55 …»'); return; }
+  const a = +tm[1] * 60 + +tm[2]; mine.push({ d: dn, a, b: a + 90, title: v.replace(D.days[dn], '').replace(tm[0], '').trim() || 'Событие' });
+  e.target.value = ''; render(); toast(`Добавлено: ${D.daysLong[dn]}, ${fmt(a)}`);
+};
+$('#clash').onclick = () => { const c = mine.filter(m => D.dayLessons(m.d, par).some(l => D.toMin(S[l.s][0]) < m.b && D.toMin(S[l.s][1]) > m.a)); toast(c.length ? `Накладок: ${c.length}` : 'Накладок нет'); };
+addEventListener('keydown', e => { if (e.key === 'Escape') det.classList.remove('on'); if (e.key === 'n' && !e.target.closest('input')) { e.preventDefault(); $('#nl').focus(); } });
+addEventListener('resize', render);
+</script>
+</body>
+</html>

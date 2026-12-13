@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 · Тетрадь в клетку — ЛК студента МГТУ</title>
+<!-- Направление: playful-product (craft.do — бумага, mymind — цветные метки в тексте). Плотность: средняя; контраст: мягкий;
+     температура: тёплая; шрифт: Caveat (рукописный) + Golos Text; углы: 2px + наклон стикеров; motion: стикеры чуть покачиваются при hover. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-bg:#fbfaf4; --color-grid:#cfe0f3; --color-margin:#ef8f8f; --color-text:#22252d; --color-text-muted:#626775; --color-ink:#2a3fb0;
+  --color-accent:#ffe25e; --color-pink:#ffc9dc; --color-mint:#c8f0d6; --color-red:#e0342b;
+  --font-hand:"Caveat",cursive; --font-text:"Golos Text",sans-serif;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;
+  --cell:24px; --ease-out:cubic-bezier(.22,1,.36,1); --duration-base:250ms;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font-text);color:var(--color-text);font-size:16px;line-height:var(--cell);background:var(--color-bg);
+  background-image:linear-gradient(var(--color-grid) 1px,transparent 1px),linear-gradient(90deg,var(--color-grid) 1px,transparent 1px);background-size:var(--cell) var(--cell)}
+.page{max-width:1200px;margin:0 auto;padding:var(--space-12) var(--space-6) var(--space-12) 120px;position:relative;min-height:100vh}
+.page::before{content:"";position:absolute;left:96px;top:0;bottom:0;border-left:2px solid var(--color-margin)}
+.hand{font-family:var(--font-hand);font-weight:700}
+.mark{background:linear-gradient(104deg,transparent 2%,var(--color-accent) 4%,var(--color-accent) 94%,transparent 97%) 0 60%/100% 70% no-repeat;padding:0 4px}
+.margin-note{position:absolute;left:8px;width:80px;font-family:var(--font-hand);font-size:20px;line-height:1.1;color:var(--color-red);transform:rotate(-6deg)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-6);flex-wrap:wrap}
+h1{font-family:var(--font-hand);font-weight:700;font-size:clamp(3rem,7vw,5.5rem);line-height:.95;color:var(--color-ink)}
+.meta{font-size:14px;color:var(--color-text-muted);margin-top:var(--space-2)}
+nav{display:flex;gap:var(--space-2);flex-wrap:wrap;margin:var(--space-6) 0 var(--space-8)}
+nav a{font-family:var(--font-hand);font-size:24px;font-weight:700;color:var(--color-text);text-decoration:none;padding:0 var(--space-3);border:2px solid transparent;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;transition:border-color var(--duration-base)}
+nav a:hover{border-color:var(--color-text)}
+nav a[aria-current]{border-color:var(--color-ink);color:var(--color-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px dashed var(--color-ink);outline-offset:3px}
+.cols{display:grid;grid-template-columns:1.2fr 1fr;gap:var(--space-12)}
+h2{font-family:var(--font-hand);font-weight:700;font-size:34px;line-height:48px;color:var(--color-ink)}
+.sched{list-style:none;padding:0;margin-bottom:var(--space-12)}
+.sched li{display:grid;grid-template-columns:64px 1fr auto;gap:var(--space-3);min-height:48px;padding-top:0}
+.sched time{font-weight:500;font-variant-numeric:tabular-nums}
+.sched small{display:block;color:var(--color-text-muted);font-size:14px}
+.sched .room{font-family:var(--font-hand);font-size:22px}
+.sched li.now .what{position:relative;justify-self:start}
+.sched li.now .what::after{content:"";position:absolute;inset:-6px -14px -4px -10px;border:2px solid var(--color-red);border-radius:50% 45% 55% 50%/55% 50% 50% 45%;transform:rotate(-1.5deg);pointer-events:none}
+.grades{list-style:none;padding:0;display:grid;gap:0}
+.grades li{display:grid;grid-template-columns:1fr 64px;align-items:center;height:48px}
+.grades .n{font-family:var(--font-hand);font-size:32px;font-weight:700;text-align:center;color:var(--color-ink)}
+.grades .risk .n{color:var(--color-red);position:relative}
+.grades .risk .n::after{content:"";position:absolute;left:8px;right:8px;top:2px;bottom:2px;border:2px solid var(--color-red);border-radius:50%}
+.grades .risk span:first-child::after{content:" — подтянуть!";font-family:var(--font-hand);font-size:22px;color:var(--color-red)}
+.stickers{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-6);margin-top:var(--space-12)}
+.sticker{position:relative;padding:var(--space-6) var(--space-4) var(--space-4);box-shadow:0 10px 18px -10px rgb(34 37 45 / .45);transform:rotate(var(--r,-2deg));transition:transform var(--duration-base) var(--ease-out);line-height:1.4}
+.sticker:hover{transform:rotate(0) translateY(-4px)}
+.sticker::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:24px;margin-left:-45px;background:rgb(255 255 255 / .6);border:1px solid rgb(0 0 0 / .05);transform:rotate(3deg)}
+.sticker .when{font-family:var(--font-hand);font-size:30px;font-weight:700;line-height:1}
+.sticker p{margin-top:var(--space-2)}
+.y{background:var(--color-accent)}.p{background:var(--color-pink)}.m{background:var(--color-mint)}
+.todo{list-style:none;padding:0}
+.todo label{display:flex;gap:var(--space-3);align-items:center;min-height:48px;cursor:pointer}
+.todo input{appearance:none;width:22px;height:22px;border:2px solid var(--color-text);border-radius:3px 6px 4px 5px;flex:none;cursor:pointer;display:grid;place-items:center;background:#fff}
+.todo input:checked::after{content:"✓";font-family:var(--font-hand);font-size:28px;color:var(--color-ink);line-height:0;transform:translate(3px,-3px)}
+.todo input:checked + span{text-decoration:line-through;text-decoration-color:var(--color-ink);text-decoration-thickness:2px;color:var(--color-text-muted)}
+.todo input:disabled{opacity:.4;cursor:not-allowed}
+.btn{font-family:var(--font-hand);font-size:24px;font-weight:700;background:var(--color-ink);color:#fff;border:0;padding:4px 20px;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;cursor:pointer;transition:transform var(--duration-base) var(--ease-out)}
+.btn:hover{transform:rotate(-2deg) scale(1.04)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--color-ink);box-shadow:inset 0 0 0 2px var(--color-ink)}
+.row{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-6)}
+.doodle{position:absolute;right:var(--space-6);top:var(--space-8);width:150px;color:var(--color-ink);opacity:.9}
+@media (max-width:900px){.cols{grid-template-columns:1fr}.stickers{grid-template-columns:1fr 1fr}.doodle{display:none}}
+@media (max-width:560px){.page{padding-left:56px;padding-right:var(--space-4)}.page::before{left:40px}.margin-note{display:none}.stickers{grid-template-columns:1fr}.sched li{grid-template-columns:52px 1fr}.sched .room{grid-column:2}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <svg class="doodle" viewBox="0 0 150 110" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <path d="M20 90 L60 20 L100 90 Z"/><path d="M40 55 h40"/><circle cx="118" cy="34" r="16"/><path d="M118 18 v32 M102 34 h32"/><path d="M8 100 q30 -14 60 0 t70 0"/>
+  </svg>
+  <span class="margin-note" style="top:64px">пн,<br>14.12</span>
+  <header>
+    <div>
+      <h1>Тетрадь Алины М.</h1>
+      <p class="meta">ИУ7-31Б · МГТУ им. Н. Э. Баумана · 16-я неделя, <span class="mark">знаменатель</span></p>
+    </div>
+  </header>
+  <nav aria-label="Разделы"><a href="#" aria-current="page">Сегодня</a><a href="#">Расписание</a><a href="#">Оценки</a><a href="#">Сессия</a><a href="#">Справки</a><a href="#">Библиотека</a></nav>
+
+  <div class="cols">
+    <section aria-labelledby="h1d">
+      <h2 id="h1d">Пары сегодня</h2>
+      <ul class="sched">
+        <li><time>08:30</time><span class="what">Матанализ<small>лекция · Кузнецов А. В.</small></span><span class="room">218л</span></li>
+        <li class="now"><time>10:15</time><span class="what">Дискретная математика<small>семинар · сейчас!</small></span><span class="room">502ю</span></li>
+        <li><time>12:00</time><span class="what">ТиСД — лаба<small>Орлов П. Н., взять флешку</small></span><span class="room">306л</span></li>
+        <li><time>13:50</time><span class="what">Физика<small>лекция · Гаврилов С. М.</small></span><span class="room">501ю</span></li>
+        <li><time>15:40</time><span class="what">Английский<small>практика · Миронова Т. И.</small></span><span class="room">412</span></li>
+      </ul>
+
+      <h2>Сделать до пятницы</h2>
+      <ul class="todo">
+        <li><label><input type="checkbox"><span>Защитить ЛР № 5 «Деревья поиска»</span></label></li>
+        <li><label><input type="checkbox"><span>Повторить графы к РК-2</span></label></li>
+        <li><label><input type="checkbox"><span>Решить ДЗ № 3 по физике</span></label></li>
+        <li><label><input type="checkbox" checked><span>Заказать справку об обучении</span></label></li>
+        <li><label><input type="checkbox" disabled><span>Записаться на пересдачу (не нужно)</span></label></li>
+      </ul>
+      <div class="row"><button class="btn">Сдать работу</button><button class="btn ghost">Все задания</button></div>
+    </section>
+
+    <section aria-labelledby="h2d">
+      <h2 id="h2d">Мой рейтинг</h2>
+      <ul class="grades">
+        <li><span>Типы и структуры данных</span><span class="n">91</span></li>
+        <li><span>Иностранный язык</span><span class="n">82</span></li>
+        <li><span>Математический анализ</span><span class="n">78</span></li>
+        <li><span>Электротехника</span><span class="n">70</span></li>
+        <li><span>Дискретная математика</span><span class="n">64</span></li>
+        <li class="risk"><span>Физика</span><span class="n">55</span></li>
+      </ul>
+      <p style="margin-top:24px">Средний балл <span class="mark"><b>73,3</b></span>, до допуска по физике не хватает <b>5 баллов</b>.</p>
+      <p class="hand" style="font-size:28px;color:var(--color-ink);margin-top:24px;line-height:1.1">Сессия через 29 дней. Без паники :)</p>
+    </section>
+  </div>
+
+  <div class="stickers">
+    <article class="sticker y" style="--r:-3deg"><div class="when">16.12</div><p>ЛР № 5 по ТиСД — защита у Орлова</p></article>
+    <article class="sticker p" style="--r:2deg"><div class="when">17.12</div><p>РК-2 по дискретке, ауд. 502ю</p></article>
+    <article class="sticker m" style="--r:-1deg"><div class="when">12.01</div><p>Экзамен по матанализу, 09:00. Консультация 10.01</p></article>
+  </div>
+</div>
+</body>
+</html>

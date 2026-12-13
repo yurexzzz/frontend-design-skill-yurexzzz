@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Чертёж — ЛК студента МГТУ</title>
+<!-- Направление: editorial + industrial. Плотность: средняя; контраст: резкий; температура: тёплая бумага / холодные чернила;
+     шрифт: Fira Sans Condensed Italic (как ГОСТ-шрифт) + Plex Mono; углы: 0; motion: статика. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Fira+Sans+Condensed:ital,wght@0,400;0,600;1,400;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-bg:#f3efe4; --color-surface:#faf8f1; --color-text:#1b2a4a; --color-text-muted:#56607a;
+  --color-border:#1b2a4a; --color-grid:rgb(27 42 74 / .07); --color-accent:#d2331f;
+  --font-display:"Fira Sans Condensed",sans-serif; --font-mono:"IBM Plex Mono",monospace;
+  --text-sm:.8125rem; --text-base:1rem; --text-lg:1.25rem; --text-hero:clamp(2.5rem,6vw,5.5rem);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;
+  --line:1px solid var(--color-border); --line-bold:2px solid var(--color-border);
+  --ease-out:cubic-bezier(.22,1,.36,1); --duration-fast:150ms;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-display);font-size:var(--text-base);line-height:1.45;
+  background-image:linear-gradient(var(--color-grid) 1px,transparent 1px),linear-gradient(90deg,var(--color-grid) 1px,transparent 1px),
+  linear-gradient(rgb(27 42 74 / .035) 1px,transparent 1px),linear-gradient(90deg,rgb(27 42 74 / .035) 1px,transparent 1px);
+  background-size:50px 50px,50px 50px,10px 10px,10px 10px}
+a{color:inherit}
+.mono{font-family:var(--font-mono);font-size:var(--text-sm);letter-spacing:.02em}
+.label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted)}
+.sheet{max-width:1280px;margin:var(--space-6) auto;border:var(--line-bold);border-left-width:2px;margin-left:max(var(--space-12),calc((100% - 1280px)/2));margin-right:max(var(--space-4),calc((100% - 1280px)/2));background:rgb(250 248 241 / .55);position:relative}
+.tabs{display:flex;border-bottom:var(--line-bold);overflow-x:auto}
+.tabs a{padding:var(--space-3) var(--space-4);text-decoration:none;border-right:var(--line);white-space:nowrap;font-style:italic;transition:background var(--duration-fast) var(--ease-out)}
+.tabs a span{font-family:var(--font-mono);font-style:normal;font-size:11px;color:var(--color-text-muted);margin-right:6px}
+.tabs a:hover{background:rgb(27 42 74 / .06)}
+.tabs a[aria-current]{background:var(--color-text);color:var(--color-surface)}
+.tabs a[aria-current] span{color:#aab3c8}
+.tabs a:focus-visible,button:focus-visible{outline:2px dashed var(--color-accent);outline-offset:-4px}
+.head{display:grid;grid-template-columns:1fr auto;gap:var(--space-6);padding:var(--space-8) var(--space-8) var(--space-6);border-bottom:var(--line)}
+h1{font-style:italic;font-weight:600;font-size:var(--text-hero);line-height:.95;letter-spacing:-.03em}
+h1 em{color:var(--color-accent);font-style:italic}
+.head p{margin-top:var(--space-3);max-width:52ch;color:var(--color-text-muted)}
+.stamp{align-self:end;border:2px solid var(--color-accent);color:var(--color-accent);padding:var(--space-2) var(--space-4);transform:rotate(-4deg);font-family:var(--font-mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;text-align:center}
+.stamp b{display:block;font-size:20px;font-family:var(--font-display);font-style:italic;letter-spacing:0}
+.grid{display:grid;grid-template-columns:1.35fr 1fr}
+.cell{padding:var(--space-6) var(--space-8);border-bottom:var(--line)}
+.cell + .cell{border-left:var(--line)}
+h2{font-style:italic;font-weight:600;font-size:var(--text-lg);display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--space-4)}
+/* спецификация */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-family:var(--font-mono);font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:left;color:var(--color-text-muted);border-bottom:var(--line-bold);padding:var(--space-2)}
+td{border-bottom:var(--line);padding:var(--space-3) var(--space-2);vertical-align:top}
+td:first-child{font-family:var(--font-mono);font-size:13px;white-space:nowrap}
+td small{display:block;color:var(--color-text-muted);font-size:13px}
+tr.now td{background:rgb(210 51 31 / .07)}
+tr.now td:first-child{color:var(--color-accent);font-weight:500}
+.tag{font-family:var(--font-mono);font-size:11px;border:var(--line);padding:1px 6px;white-space:nowrap}
+tr.now .tag{border-color:var(--color-accent);color:var(--color-accent)}
+/* размерные линии */
+.dims{display:grid;gap:var(--space-4)}
+.dim{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:var(--space-3);font-size:15px}
+.dim .bar{position:relative;height:22px}
+.dim .bar::before{content:"";position:absolute;left:0;top:50%;width:var(--v);border-top:1px solid currentColor}
+.dim .bar::after{content:"";position:absolute;left:var(--v);top:3px;height:16px;border-left:1px solid currentColor}
+.dim .bar i{position:absolute;left:0;top:3px;height:16px;border-left:1px solid currentColor}
+.dim .bar b{position:absolute;left:calc(var(--v) / 2);top:-6px;transform:translateX(-50%);font-family:var(--font-mono);font-weight:500;font-size:12px;background:var(--color-surface);padding:0 4px}
+.dim .bar .ar{position:absolute;top:50%;width:0;height:0;border:4px solid transparent;transform:translateY(-50%)}
+.dim .bar .l{left:0;border-right-color:currentColor;border-left:0}
+.dim .bar .r{left:calc(var(--v) - 4px);border-left-color:currentColor;border-right:0}
+.dim.risk{color:var(--color-accent)}
+.dim .bar .lim{position:absolute;left:60%;top:-2px;bottom:-2px;border-left:1px dashed var(--color-text-muted)}
+.legend{margin-top:var(--space-4)}
+/* тех. требования */
+ol.req{padding-left:0;list-style:none;counter-reset:r;display:grid;gap:var(--space-3)}
+ol.req li{counter-increment:r;display:grid;grid-template-columns:28px 1fr auto;gap:var(--space-2);align-items:baseline}
+ol.req li::before{content:counter(r) ".";font-family:var(--font-mono);font-size:13px}
+ol.req time{font-family:var(--font-mono);font-size:13px;white-space:nowrap}
+ol.req .hot time{color:var(--color-accent)}
+/* выноски */
+.nodes{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)}
+.node{display:grid;gap:var(--space-2);justify-items:start}
+.node .c{width:56px;height:56px;border:var(--line-bold);border-radius:50%;display:grid;place-items:center;font-style:italic;font-weight:700;font-size:22px}
+.node .lead{font-family:var(--font-mono);font-size:12px;color:var(--color-text-muted)}
+/* кнопки */
+.btn{font:inherit;font-style:italic;font-weight:600;background:var(--color-text);color:var(--color-surface);border:var(--line-bold);padding:var(--space-2) var(--space-4);cursor:pointer;transition:transform var(--duration-fast) var(--ease-out),background var(--duration-fast)}
+.btn:hover{background:var(--color-accent);border-color:var(--color-accent)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;background:var(--color-text)}
+.btn.ghost{background:transparent;color:var(--color-text)}
+.btn.ghost:hover{background:rgb(27 42 74 / .06)}
+.actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-4)}
+/* основная надпись */
+.titleblock{display:grid;grid-template-columns:1fr minmax(0,520px)}
+.notes{padding:var(--space-6) var(--space-8);color:var(--color-text-muted);font-size:14px}
+.tb{border-left:var(--line-bold);border-top:var(--line-bold);display:grid;grid-template-columns:96px 1fr 64px 64px 64px;font-size:13px}
+.tb > div{border-right:var(--line);border-bottom:var(--line);padding:6px 8px;min-height:32px}
+.tb .k{font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-muted)}
+.tb .big{grid-column:2 / span 4;grid-row:span 2;font-style:italic;font-weight:600;font-size:22px;display:flex;align-items:center;line-height:1.1}
+.tb .org{grid-column:1 / -1;font-style:italic;font-weight:600;text-align:center;font-size:15px;border-bottom:0}
+@media (max-width:900px){
+  .grid{grid-template-columns:1fr}.cell + .cell{border-left:0}
+  .head{grid-template-columns:1fr}.stamp{justify-self:start}
+  .titleblock{grid-template-columns:1fr}.tb{border-left:0}
+  .sheet{margin-left:var(--space-6)}
+}
+@media (max-width:560px){
+  .cell,.head,.notes{padding-left:var(--space-4);padding-right:var(--space-4)}
+  .dim{grid-template-columns:1fr}.nodes{grid-template-columns:1fr}
+  td:nth-child(4),th:nth-child(4){display:none}
+  .tb{grid-template-columns:60px 1fr 60px}.tb .big{grid-column:2 / span 2}.tb .x{display:none}
+  .sheet{margin:var(--space-2)}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <nav class="tabs" aria-label="Разделы">
+    <a href="#" aria-current="page"><span>Л.1</span>Главная</a>
+    <a href="#"><span>Л.2</span>Расписание</a>
+    <a href="#"><span>Л.3</span>Успеваемость</a>
+    <a href="#"><span>Л.4</span>Сессия</a>
+    <a href="#"><span>Л.5</span>Документы и справки</a>
+    <a href="#"><span>Л.6</span>Библиотека</a>
+  </nav>
+
+  <header class="head">
+    <div>
+      <div class="label">Пн, 14 декабря 2026 · 16-я неделя · знаменатель</div>
+      <h1>Доброе утро,<br>Алина. Пять пар,<br><em>одна под риском.</em></h1>
+      <p>Физика ниже порога допуска: ДЗ № 3 нужно сдать до 18 декабря. Остальное по плану, сессия начнётся через 29 дней.</p>
+    </div>
+    <div class="stamp">Допуск к сессии<b>5 из 6</b>предметов</div>
+  </header>
+
+  <div class="grid">
+    <section class="cell" aria-labelledby="spec">
+      <h2 id="spec">Спецификация дня <span class="label">Формат А4 · 5 поз.</span></h2>
+      <table>
+        <thead><tr><th>Поз.</th><th>Наименование</th><th>Тип</th><th>Ауд.</th></tr></thead>
+        <tbody>
+          <tr><td>08:30</td><td>Математический анализ<small>Кузнецов А. В.</small></td><td><span class="tag">лекция</span></td><td class="mono">218л</td></tr>
+          <tr class="now"><td>10:15</td><td>Дискретная математика<small>Белова Е. С. · сейчас, ещё 52 мин</small></td><td><span class="tag">семинар</span></td><td class="mono">502ю</td></tr>
+          <tr><td>12:00</td><td>Типы и структуры данных<small>Орлов П. Н.</small></td><td><span class="tag">лаб.</span></td><td class="mono">306л</td></tr>
+          <tr><td>13:50</td><td>Физика<small>Гаврилов С. М.</small></td><td><span class="tag">лекция</span></td><td class="mono">501ю</td></tr>
+          <tr><td>15:40</td><td>Иностранный язык<small>Миронова Т. И.</small></td><td><span class="tag">практика</span></td><td class="mono">412</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="cell" aria-labelledby="dims">
+      <h2 id="dims">Рейтинг, баллы <span class="label">Масштаб 1:100</span></h2>
+      <div class="dims">
+        <div class="dim"><span>ТиСД</span><div class="bar" style="--v:91%"><i></i><span class="ar l"></span><span class="ar r"></span><span class="lim"></span><b>91</b></div></div>
+        <div class="dim"><span>Иностр. язык</span><div class="bar" style="--v:82%"><i></i><span class="ar l"></span><span class="ar r"></span><span class="lim"></span><b>82</b></div></div>
+        <div class="dim"><span>Матанализ</span><div class="bar" style="--v:78%"><i></i><span class="ar l"></span><span class="ar r"></span><span class="lim"></span><b>78</b></div></div>
+        <div class="dim"><span>Электротехника</span><div class="bar" style="--v:70%"><i></i><span class="ar l"></span><span class="ar r"></span><span class="lim"></span><b>70</b></div></div>
+        <div class="dim"><span>Дискретная мат.</span><div class="bar" style="--v:64%"><i></i><span class="ar l"></span><span class="ar r"></span><span class="lim"></span><b>64</b></div></div>
+        <div class="dim risk"><span>Физика</span><div class="bar" style="--v:55%"><i></i><span class="ar l"></span><span class="ar r"></span><span class="lim"></span><b>55</b></div></div>
+      </div>
+      <p class="label legend">- - - порог допуска 60 баллов</p>
+    </section>
+
+    <section class="cell" aria-labelledby="req">
+      <h2 id="req">Технические требования</h2>
+      <ol class="req">
+        <li class="hot"><span>Защитить ЛР № 5 «Деревья поиска» по ТиСД</span><time datetime="2026-12-16">до 16.12</time></li>
+        <li class="hot"><span>Написать РК-2 по дискретной математике</span><time datetime="2026-12-17">17.12</time></li>
+        <li><span>Сдать ДЗ № 3 по физике (колебания)</span><time datetime="2026-12-18">до 18.12</time></li>
+        <li><span>Вернуть в библиотеку Демидовича</span><time datetime="2026-12-30">до 30.12</time></li>
+      </ol>
+      <div class="actions"><button class="btn">Загрузить отчёт</button><button class="btn ghost">Все задания</button></div>
+    </section>
+
+    <section class="cell" aria-labelledby="exams">
+      <h2 id="exams">Узлы сессии <span class="label">Зимняя 2026/27</span></h2>
+      <div class="nodes">
+        <div class="node"><div class="c">А</div><b>Матанализ</b><span class="lead">12.01 · 09:00 · 218л</span></div>
+        <div class="node"><div class="c">Б</div><b>Физика</b><span class="lead">16.01 · 10:00 · 501ю</span></div>
+        <div class="node"><div class="c">В</div><b>Дискретная мат.</b><span class="lead">21.01 · 09:00 · 502ю</span></div>
+      </div>
+      <div class="actions"><button class="btn ghost">Экспорт в календарь</button><button class="btn" disabled>Записаться на пересдачу</button></div>
+    </section>
+  </div>
+
+  <footer class="titleblock">
+    <div class="notes">
+      <p><b>Примечания.</b> 1. Справка об обучении готова, кабинет 345 ГУК, до 18:00. 2. Стипендия 25.12. 3. Куратор: «Собрание группы в среду после 4-й пары».</p>
+    </div>
+    <div class="tb" aria-label="Основная надпись">
+      <div class="k">Разраб.</div><div class="big">Личный кабинет студента</div>
+      <div>Морозова А.</div>
+      <div class="k">Группа</div><div class="k x">Лит.</div><div class="k">Лист</div><div class="k x">Листов</div><div class="k">Курс</div>
+      <div>ИУ7-31Б</div><div class="x">у</div><div>1</div><div class="x">6</div><div>2</div>
+      <div class="org">МГТУ им. Н. Э. Баумана · каф. ИУ7</div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

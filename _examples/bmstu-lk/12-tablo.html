@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 · Табло — ЛК студента МГТУ</title>
+<!-- Направление: experimental (petrillo.studio — красный экран-часы с подписями по углам) + editorial-ритм ниже.
+     Плотность: воздушно сверху, плотно внизу; контраст: резкий; температура: тёплая; шрифт: Tektur + IBM Plex Mono; углы: 0; motion: живые часы. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Tektur:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-bg:#fff3e4; --color-text:#2a0f0b; --color-text-muted:#7a4a40; --color-accent:#e5322d; --color-on-accent:#fff3e4;
+  --font-display:"Tektur",sans-serif; --font-mono:"IBM Plex Mono",monospace;
+  --space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;
+  --pad:clamp(16px,3vw,40px); --duration-fast:150ms;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-mono);font-size:14px;line-height:1.5}
+.screen{position:relative;min-height:100vh;min-height:100svh;background:var(--color-accent);color:var(--color-on-accent);display:grid;grid-template-rows:auto 1fr auto;padding:var(--pad)}
+.corner{display:flex;justify-content:space-between;gap:var(--space-4);text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.corner nav{display:flex;gap:var(--space-4);flex-wrap:wrap}
+.corner a{color:inherit;text-decoration:none;border-bottom:1px solid transparent;transition:border-color var(--duration-fast)}
+.corner a:hover,.corner a[aria-current]{border-color:currentColor}
+a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.clock{align-self:center;text-align:center}
+.clock .k{text-transform:uppercase;letter-spacing:.1em;font-size:13px}
+.clock h1{font-family:var(--font-display);font-weight:900;font-size:clamp(6rem,27vw,26rem);line-height:.85;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.clock p{font-family:var(--font-display);font-weight:500;font-size:clamp(1.2rem,2.4vw,2rem);letter-spacing:-.01em}
+.bottom{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-6);text-transform:uppercase;letter-spacing:.04em;font-size:13px;border-top:1px solid rgb(255 243 228 / .45);padding-top:var(--space-3)}
+.bottom b{display:block;font-family:var(--font-display);font-weight:700;font-size:18px;text-transform:none;letter-spacing:0}
+.bottom > :last-child{text-align:right}
+.progress{position:absolute;left:0;bottom:0;height:6px;background:var(--color-on-accent);width:var(--p)}
+main{padding:var(--space-12) var(--pad) var(--space-16)}
+h2{font-family:var(--font-display);font-weight:700;font-size:clamp(1.8rem,3.6vw,3rem);letter-spacing:-.03em;line-height:1;color:var(--color-accent);margin-bottom:var(--space-6)}
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-12)}
+.list{list-style:none;padding:0;border-top:2px solid var(--color-text)}
+.list li{display:grid;grid-template-columns:90px 1fr auto;gap:var(--space-4);padding:var(--space-3) 0;border-bottom:1px solid rgb(42 15 11 / .2);align-items:baseline}
+.list .t{font-family:var(--font-display);font-weight:700;font-size:20px}
+.list .s{font-family:var(--font-display);font-weight:500;font-size:20px;letter-spacing:-.01em;line-height:1.15}
+.list .s small{display:block;font-family:var(--font-mono);font-size:13px;color:var(--color-text-muted)}
+.list li.done{opacity:.45}
+.list li.now .t,.list li.now .s{color:var(--color-accent)}
+.list .r{text-align:right}
+.score{display:grid;grid-template-columns:1fr auto;gap:var(--space-3);border-top:2px solid var(--color-text)}
+.score > *{padding:var(--space-3) 0;border-bottom:1px solid rgb(42 15 11 / .2)}
+.score b{font-family:var(--font-display);font-weight:900;font-size:28px;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.score .risk{color:var(--color-accent)}
+.btn{font:inherit;text-transform:uppercase;letter-spacing:.08em;font-size:13px;background:var(--color-accent);color:var(--color-on-accent);border:2px solid var(--color-accent);padding:var(--space-3) var(--space-6);cursor:pointer;transition:background var(--duration-fast),color var(--duration-fast)}
+.btn:hover{background:transparent;color:var(--color-accent)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--color-text);border-color:var(--color-text)}
+.btn.ghost:hover{background:var(--color-text);color:var(--color-bg)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.row{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-6)}
+.screen .btn{background:var(--color-on-accent);color:var(--color-accent);border-color:var(--color-on-accent)}
+.screen .btn:hover{background:transparent;color:var(--color-on-accent)}
+@media (max-width:900px){.rows{grid-template-columns:1fr}.bottom{grid-template-columns:1fr 1fr}.bottom > :last-child{text-align:left}}
+@media (max-width:560px){.corner{flex-direction:column}.list li{grid-template-columns:70px 1fr}.list .r{grid-column:2;text-align:left}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<section class="screen" aria-label="Следующая пара">
+  <div class="corner">
+    <span>МГТУ им. Н. Э. Баумана<br>Личный кабинет</span>
+    <nav aria-label="Разделы"><a href="#" aria-current="page">Табло</a><a href="#">Неделя</a><a href="#">Рейтинг</a><a href="#">Сессия</a><a href="#">Справки</a></nav>
+    <span style="text-align:right">Пн 14.12.2026<br><span id="now">10:23:00</span></span>
+  </div>
+  <div class="clock">
+    <p class="k">Следующая пара через</p>
+    <h1 id="left">01:37</h1>
+    <p>12:00 · Типы и структуры данных · лаба · 306л</p>
+  </div>
+  <div class="bottom">
+    <div>Сейчас<b>Дискретная математика</b>502ю · до 11:50</div>
+    <div>Неделя<b>16 · знаменатель</b>до сессии 29 дней</div>
+    <div>Рейтинг<b>73,3 / 100</b>допуск 5 из 6</div>
+    <div>Студент<b>Морозова А.</b>ИУ7-31Б</div>
+  </div>
+  <div class="progress" style="--p:84%" aria-hidden="true"></div>
+</section>
+
+<main>
+  <div class="rows">
+    <section aria-labelledby="h-d">
+      <h2 id="h-d">Табло дня</h2>
+      <ol class="list">
+        <li class="done"><span class="t">08:30</span><span class="s">Матанализ<small>лекция · Кузнецов А. В.</small></span><span class="r">218л</span></li>
+        <li class="now"><span class="t">10:15</span><span class="s">Дискретная математика<small>идёт · семинар · Белова Е. С.</small></span><span class="r">502ю</span></li>
+        <li><span class="t">12:00</span><span class="s">Типы и структуры данных<small>лабораторная · Орлов П. Н.</small></span><span class="r">306л</span></li>
+        <li><span class="t">13:50</span><span class="s">Физика<small>лекция · Гаврилов С. М.</small></span><span class="r">501ю</span></li>
+        <li><span class="t">15:40</span><span class="s">Иностранный язык<small>практика · Миронова Т. И.</small></span><span class="r">412</span></li>
+      </ol>
+      <h2 style="margin-top:48px">Отправления</h2>
+      <ol class="list">
+        <li class="now"><span class="t">16.12</span><span class="s">ЛР № 5, ТиСД<small>защита</small></span><span class="r">через 2 дн.</span></li>
+        <li><span class="t">17.12</span><span class="s">РК-2, дискретка<small>502ю</small></span><span class="r">через 3 дн.</span></li>
+        <li><span class="t">18.12</span><span class="s">ДЗ № 3, физика<small>онлайн</small></span><span class="r">через 4 дн.</span></li>
+      </ol>
+      <div class="row"><button class="btn">Загрузить отчёт</button><button class="btn ghost">Все задания</button></div>
+    </section>
+
+    <section aria-labelledby="h-r">
+      <h2 id="h-r">Рейтинг</h2>
+      <div class="score">
+        <span>Типы и структуры данных</span><b>91</b>
+        <span>Иностранный язык</span><b>82</b>
+        <span>Математический анализ</span><b>78</b>
+        <span>Электротехника</span><b>70</b>
+        <span>Дискретная математика</span><b>64</b>
+        <span class="risk">Физика · ниже допуска на 5</span><b class="risk">55</b>
+      </div>
+      <h2 style="margin-top:48px">Сессия</h2>
+      <ol class="list">
+        <li><span class="t">12.01</span><span class="s">Матанализ<small>09:00</small></span><span class="r">218л</span></li>
+        <li><span class="t">16.01</span><span class="s">Физика<small>10:00</small></span><span class="r">501ю</span></li>
+        <li><span class="t">21.01</span><span class="s">Дискретная математика<small>09:00</small></span><span class="r">502ю</span></li>
+      </ol>
+      <div class="row"><button class="btn ghost">В календарь</button><button class="btn ghost" disabled>Пересдачи</button></div>
+    </section>
+  </div>
+</main>
+
+<script>
+// демо-время: «сейчас» 10:23, тикает от загрузки страницы
+const start = Date.now(), base = (10*60+23)*60, target = 12*3600;
+const pad = n => String(n).padStart(2,'0');
+function tick(){
+  const s = base + Math.floor((Date.now()-start)/1000);
+  document.getElementById('now').textContent = `${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;
+  const left = Math.max(0, target - s);
+  document.getElementById('left').textContent = `${pad(Math.floor(left/3600))}:${pad(Math.floor(left/60)%60)}`;
+}
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

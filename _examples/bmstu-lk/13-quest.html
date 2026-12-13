@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 · Квест — ЛК студента МГТУ</title>
+<!-- Направление: modern-saas + приём playful (makingsoftware — пиксельный заголовок, книжный сериф, синие изометрические схемы; mozilla — пиксель).
+     Плотность: средняя; контраст: резкий; температура: тёплая бумага + холодный синий; шрифт: Pixelify Sans + Literata + JetBrains Mono; углы: 0; motion: XP-полоса заполняется. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-bg:#f6f3ea; --color-surface:#fffdf6; --color-text:#14161f; --color-text-muted:#5d6070; --color-border:#14161f; --color-accent:#2340ff; --color-accent-soft:#dfe4ff; --color-hp:#ff4d3d;
+  --font-pixel:"Pixelify Sans",sans-serif; --font-text:"Literata",serif; --font-mono:"JetBrains Mono",monospace;
+  --space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;
+  --ease-out:cubic-bezier(.22,1,.36,1); --duration-fast:150ms; --duration-slow:1200ms;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-text);font-size:17px;line-height:1.55}
+.mono{font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+header{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);padding:var(--space-4) clamp(16px,3vw,40px);border-bottom:2px solid var(--color-border);flex-wrap:wrap}
+.logo{font-family:var(--font-pixel);font-weight:700;font-size:20px;color:var(--color-accent)}
+nav{display:flex;gap:var(--space-4);flex-wrap:wrap}
+nav a{font-family:var(--font-mono);font-size:13px;color:inherit;text-decoration:none;padding:2px 6px}
+nav a:hover{background:var(--color-accent-soft)}
+nav a[aria-current]{background:var(--color-accent);color:#fff}
+nav a[aria-current]::before{content:"▸ "}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:var(--space-8);padding:var(--space-12) clamp(16px,3vw,40px);align-items:center}
+h1{font-family:var(--font-pixel);font-weight:700;font-size:clamp(2.8rem,6.5vw,6rem);line-height:.95;letter-spacing:-.01em}
+h1 span{color:var(--color-accent)}
+.hero p.lead{font-size:20px;margin:var(--space-4) 0 var(--space-6);max-width:36ch}
+.hero p.lead em{color:var(--color-accent)}
+.xp{border:2px solid var(--color-border);background:var(--color-surface);padding:var(--space-4);box-shadow:6px 6px 0 var(--color-accent)}
+.xp .top{display:flex;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-2)}
+.xp .lvl{font-family:var(--font-pixel);font-size:28px;line-height:1}
+.meter{height:24px;border:2px solid var(--color-border);background:#fff;padding:2px}
+.meter i{display:block;height:100%;width:var(--v);background:repeating-linear-gradient(90deg,var(--color-accent) 0 10px,transparent 10px 12px);animation:fill var(--duration-slow) var(--ease-out) both}
+@keyframes fill{from{width:0}}
+.iso{width:100%;height:auto;display:block}
+section.block{padding:var(--space-8) clamp(16px,3vw,40px) var(--space-12);border-top:2px solid var(--color-border)}
+h2{font-family:var(--font-pixel);font-weight:700;font-size:32px;line-height:1.1;margin-bottom:var(--space-6);display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4)}
+h2 .mono{font-weight:400;color:var(--color-text-muted)}
+.quests{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--space-4)}
+.q{border:2px solid var(--color-border);background:var(--color-surface);padding:var(--space-4);display:grid;gap:var(--space-2);align-content:start}
+.q .mono{color:var(--color-text-muted)}
+.q b{font-weight:600;line-height:1.25}
+.q.now{background:var(--color-accent);color:#fff;border-color:var(--color-accent)}
+.q.now .mono{color:#c9d0ff}
+.q.done{opacity:.5}
+.q .loot{font-family:var(--font-mono);font-size:12px;border-top:1px dashed currentColor;padding-top:var(--space-2)}
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)}
+.skill{display:grid;grid-template-columns:1fr auto;gap:var(--space-2) var(--space-3);border:2px solid var(--color-border);padding:var(--space-4);background:var(--color-surface)}
+.skill .lv{font-family:var(--font-pixel);font-size:28px;line-height:1;color:var(--color-accent)}
+.skill .meter{grid-column:1 / -1;height:16px}
+.skill.low .lv{color:var(--color-hp)}
+.skill.low .meter i{background:repeating-linear-gradient(90deg,var(--color-hp) 0 10px,transparent 10px 12px)}
+.skill small{grid-column:1 / -1;font-size:14px;color:var(--color-text-muted)}
+.bosses{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)}
+.boss{border:2px solid var(--color-border);padding:var(--space-4);background:var(--color-surface);display:grid;grid-template-columns:72px 1fr;gap:var(--space-4);align-items:center}
+.boss svg{width:72px;height:72px}
+.boss b{font-family:var(--font-pixel);font-size:22px;font-weight:700;display:block;line-height:1.1}
+.boss .hp{height:10px;background:var(--color-hp);border:2px solid var(--color-border);margin-top:var(--space-2);width:100%}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--space-3)}
+.slot{border:2px dashed var(--color-border);padding:var(--space-3) var(--space-4);font-size:15px}
+.slot .mono{display:block;color:var(--color-accent)}
+.btn{font-family:var(--font-pixel);font-weight:700;font-size:18px;background:var(--color-accent);color:#fff;border:2px solid var(--color-border);box-shadow:4px 4px 0 var(--color-border);padding:var(--space-2) var(--space-6);cursor:pointer;transition:transform var(--duration-fast) var(--ease-out),box-shadow var(--duration-fast)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--color-border)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--color-border)}
+.btn.alt{background:var(--color-surface);color:var(--color-text)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.row{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-6)}
+@media (max-width:1000px){.hero{grid-template-columns:1fr}.quests{grid-template-columns:repeat(2,1fr)}.skills,.bosses{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.quests,.skills,.bosses{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">BMSTU.quest</span>
+  <nav aria-label="Разделы"><a href="#" aria-current="page">Карта</a><a href="#">Квесты</a><a href="#">Навыки</a><a href="#">Боссы</a><a href="#">Инвентарь</a></nav>
+  <span class="mono">Игрок: Морозова А. · гильдия ИУ7-31Б</span>
+</header>
+
+<section class="hero">
+  <div>
+    <p class="mono">День 105 · пн 14.12 · неделя 16 · знаменатель</p>
+    <h1>Уровень 3.<br><span>Семестр</span> почти пройден</h1>
+    <p class="lead">Сегодня пять квестов. До первого босса — <em>29 дней</em>. Один навык ниже порога, его нужно прокачать.</p>
+    <div class="xp">
+      <div class="top"><span class="lvl">XP 440 / 600</span><span class="mono">средний рейтинг 73,3</span></div>
+      <div class="meter" role="progressbar" aria-valuenow="73" aria-valuemin="0" aria-valuemax="100" aria-label="Рейтинг 73 из 100"><i style="--v:73%"></i></div>
+    </div>
+  </div>
+  <svg class="iso" viewBox="0 -14 520 300" role="img" aria-label="Изометрическая схема: высота блоков — рейтинг по шести предметам">
+    <g stroke="#14161f" stroke-width="2" stroke-linejoin="round">
+      <path d="M260 90 L460 190 L320 260 L120 160Z" fill="#fffdf6"/>
+      <path d="M220 130 L260 150 L260 50 L220 30Z" fill="#dfe4ff"/><path d="M300 130 L260 150 L260 50 L300 30Z" fill="#a9b6ff"/><path d="M260 10 L300 30 L260 50 L220 30Z" fill="#2340ff"/>
+      <path d="M280 160 L320 180 L320 90 L280 70Z" fill="#dfe4ff"/><path d="M360 160 L320 180 L320 90 L360 70Z" fill="#a9b6ff"/><path d="M320 50 L360 70 L320 90 L280 70Z" fill="#2340ff"/>
+      <path d="M160 160 L200 180 L200 103 L160 83Z" fill="#dfe4ff"/><path d="M240 160 L200 180 L200 103 L240 83Z" fill="#a9b6ff"/><path d="M200 63 L240 83 L200 103 L160 83Z" fill="#2340ff"/>
+      <path d="M340 190 L380 210 L380 124 L340 104Z" fill="#dfe4ff"/><path d="M420 190 L380 210 L380 124 L420 104Z" fill="#a9b6ff"/><path d="M380 84 L420 104 L380 124 L340 104Z" fill="#2340ff"/>
+      <path d="M220 190 L260 210 L260 140 L220 120Z" fill="#dfe4ff"/><path d="M300 190 L260 210 L260 140 L300 120Z" fill="#a9b6ff"/><path d="M260 100 L300 120 L260 140 L220 120Z" fill="#2340ff"/>
+      <path d="M280 220 L320 240 L320 180 L280 160Z" fill="#ffd9d4"/><path d="M360 220 L320 240 L320 180 L360 160Z" fill="#ff9d92"/><path d="M320 140 L360 160 L320 180 L280 160Z" fill="#ff4d3d"/>
+    </g>
+    <g font-family="JetBrains Mono" font-size="12" font-weight="600" text-anchor="middle" fill="#14161f" stroke="#f6f3ea" stroke-width="4" paint-order="stroke">
+      <text x="260" y="4">ТиСД 91</text><text x="320" y="44">Ин.яз 82</text><text x="200" y="57">Электро 70</text><text x="380" y="78">Матан 78</text><text x="260" y="94">Дискр 64</text><text x="320" y="134" fill="#ff4d3d">Физика 55 !</text>
+    </g>
+  </svg>
+</section>
+
+<section class="block" aria-labelledby="h-q">
+  <h2 id="h-q">Квесты дня <span class="mono">5 активных</span></h2>
+  <div class="quests">
+    <article class="q done"><span class="mono">08:30 · 218л</span><b>Матанализ</b><span>лекция</span><span class="loot">✓ пройдено</span></article>
+    <article class="q now"><span class="mono">10:15 · 502ю · сейчас</span><b>Дискретная математика</b><span>семинар</span><span class="loot">+3 XP за активность</span></article>
+    <article class="q"><span class="mono">12:00 · 306л</span><b>Типы и структуры данных</b><span>лабораторная</span><span class="loot">+8 XP за ЛР № 5</span></article>
+    <article class="q"><span class="mono">13:50 · 501ю</span><b>Физика</b><span>лекция</span><span class="loot">+1 XP посещение</span></article>
+    <article class="q"><span class="mono">15:40 · 412</span><b>Иностранный язык</b><span>практика</span><span class="loot">+2 XP</span></article>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-s">
+  <h2 id="h-s">Навыки <span class="mono">рейтинг из 100 · порог 60</span></h2>
+  <div class="skills">
+    <div class="skill"><span>Типы и структуры данных</span><span class="lv">91</span><div class="meter"><i style="--v:91%"></i></div></div>
+    <div class="skill"><span>Иностранный язык</span><span class="lv">82</span><div class="meter"><i style="--v:82%"></i></div></div>
+    <div class="skill"><span>Математический анализ</span><span class="lv">78</span><div class="meter"><i style="--v:78%"></i></div></div>
+    <div class="skill"><span>Электротехника</span><span class="lv">70</span><div class="meter"><i style="--v:70%"></i></div></div>
+    <div class="skill"><span>Дискретная математика</span><span class="lv">64</span><div class="meter"><i style="--v:64%"></i></div><small>РК-2 17.12 даст до +15</small></div>
+    <div class="skill low"><span>Физика</span><span class="lv">55</span><div class="meter"><i style="--v:55%"></i></div><small>Ниже порога. ДЗ № 3 до 18.12 даст +10</small></div>
+  </div>
+  <div class="row"><button class="btn">Сдать задание</button><button class="btn alt">Журнал квестов</button></div>
+</section>
+
+<section class="block" aria-labelledby="h-b">
+  <h2 id="h-b">Боссы сессии <span class="mono">через 29 дней</span></h2>
+  <div class="bosses">
+    <div class="boss"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2340ff" d="M2 2h8v8H2z"/><path fill="#fff" d="M3 4h2v2H3zM7 4h2v2H7z"/><path fill="#14161f" d="M4 5h1v1H4zM8 5h1v1H8zM4 8h4v1H4z"/></svg><div><b>Матанализ</b><span class="mono">12.01 · 09:00 · 218л</span><div class="hp"></div></div></div>
+    <div class="boss"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ff4d3d" d="M1 3h10v7H1zM3 1h2v2H3zM7 1h2v2H7z"/><path fill="#fff" d="M3 5h2v2H3zM7 5h2v2H7z"/><path fill="#14161f" d="M3 6h1v1H3zM7 6h1v1H7zM4 8h1v1H4zM6 8h1v1H6z"/></svg><div><b>Физика</b><span class="mono">16.01 · 10:00 · 501ю</span><div class="hp"></div></div></div>
+    <div class="boss"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#14161f" d="M1 1h10v10H1z"/><path fill="#dfe4ff" d="M2 2h8v8H2z"/><path fill="#14161f" d="M3 4h2v2H3zM7 4h2v2H7zM3 8h6v1H3z"/></svg><div><b>Дискретка</b><span class="mono">21.01 · 09:00 · 502ю</span><div class="hp"></div></div></div>
+  </div>
+  <div class="row"><button class="btn alt">Добавить в календарь</button><button class="btn alt" disabled>Реванш (пересдача)</button></div>
+</section>
+
+<section class="block" aria-labelledby="h-i">
+  <h2 id="h-i">Инвентарь</h2>
+  <div class="inv">
+    <div class="slot"><span class="mono">Свиток</span>Справка об обучении — готова, каб. 345 ГУК</div>
+    <div class="slot"><span class="mono">Золото</span>Стипендия 4 100 ₽ — 25.12</div>
+    <div class="slot"><span class="mono">Книга</span>Демидович, сборник задач — вернуть до 30.12</div>
+    <div class="slot"><span class="mono">Сообщение</span>Куратор: собрание в среду после 4-й пары</div>
+  </div>
+</section>
+</body>
+</html>

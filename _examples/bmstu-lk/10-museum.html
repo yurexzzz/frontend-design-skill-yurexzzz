@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 · Музей семестра — ЛК студента МГТУ</title>
+<!-- Направление: editorial (cooper hewitt — сжатый гротеск, оранжевые ссылки, подписи-плашки; whitney — жирная навигация).
+     Плотность: средняя; контраст: резкий; температура: нейтральная; шрифт: Fira Sans Extra Condensed + Fira Sans; углы: 0; motion: hover-подъём экспонатов. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@500;700;800&family=Fira+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-bg:#fafaf7; --color-surface:#efeee8; --color-text:#111111; --color-text-muted:#5f5f5a; --color-border:#111; --color-accent:#e8530a;
+  --font-display:"Fira Sans Extra Condensed",sans-serif; --font-text:"Fira Sans",sans-serif;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;
+  --ease-out:cubic-bezier(.22,1,.36,1); --duration-base:250ms;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-text);font-size:16px;line-height:1.5}
+a{color:var(--color-accent);text-underline-offset:3px}
+a:hover{color:var(--color-text)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--color-accent);outline-offset:2px}
+header{padding:var(--space-4) clamp(16px,3vw,40px) 0}
+.top{display:flex;justify-content:space-between;font-size:14px;color:var(--color-text-muted);gap:var(--space-4);flex-wrap:wrap}
+nav{display:flex;gap:clamp(12px,3vw,40px);flex-wrap:wrap;margin-top:var(--space-4);padding-bottom:var(--space-3);border-bottom:4px solid var(--color-border)}
+nav a{font-family:var(--font-display);font-weight:800;font-size:clamp(1.6rem,3.4vw,2.8rem);line-height:1;color:var(--color-text);text-decoration:none;text-transform:uppercase;letter-spacing:-.01em}
+nav a:hover{color:var(--color-accent)}
+nav a[aria-current]{color:var(--color-accent)}
+.intro{display:grid;grid-template-columns:2fr 1fr;gap:var(--space-8);padding:var(--space-12) clamp(16px,3vw,40px) var(--space-8)}
+h1{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(3rem,8vw,7.5rem);line-height:.88;letter-spacing:-.02em}
+.intro aside{align-self:end;border-top:2px solid var(--color-border);padding-top:var(--space-3)}
+.intro aside dl{display:grid;grid-template-columns:auto 1fr;gap:4px var(--space-4);font-size:15px}
+.intro dt{color:var(--color-text-muted)}
+.hall{padding:0 clamp(16px,3vw,40px) var(--space-12)}
+.hall h2{font-family:var(--font-display);font-weight:700;font-size:28px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--color-border);padding-top:var(--space-2);margin-bottom:var(--space-6)}
+.hall h2 small{font-family:var(--font-text);font-weight:400;font-size:14px;text-transform:none;color:var(--color-text-muted)}
+.exhibits{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-8) var(--space-6)}
+.ex{display:grid;gap:var(--space-3);text-decoration:none;color:inherit}
+.ex .obj{aspect-ratio:4/3;background:var(--color-surface);display:grid;place-items:center;overflow:hidden;transition:transform var(--duration-base) var(--ease-out)}
+.ex:hover .obj{transform:translateY(-6px)}
+.ex .obj svg{width:62%;height:auto}
+.plate{display:grid;grid-template-columns:1fr auto;gap:2px var(--space-3);font-size:14px;border-left:3px solid var(--color-text);padding-left:var(--space-3)}
+.plate .no{grid-column:1 / -1;font-family:var(--font-display);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted)}
+.plate b{font-family:var(--font-display);font-weight:700;font-size:22px;line-height:1.1}
+.plate .sc{font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1;align-self:start}
+.plate .meta{grid-column:1 / -1;color:var(--color-text-muted)}
+.ex.risk .plate{border-color:var(--color-accent)}
+.ex.risk .sc{color:var(--color-accent)}
+.today{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-top:2px solid var(--color-border)}
+.slot{padding:var(--space-4) var(--space-4) var(--space-6) 0;border-right:1px solid rgb(17 17 17 / .2)}
+.slot + .slot{padding-left:var(--space-4)}
+.slot:last-child{border-right:0}
+.slot time{font-family:var(--font-display);font-weight:800;font-size:40px;line-height:1;display:block}
+.slot b{display:block;font-family:var(--font-display);font-weight:700;font-size:20px;line-height:1.1;margin:var(--space-2) 0 var(--space-1)}
+.slot span{font-size:14px;color:var(--color-text-muted)}
+.slot.now{background:var(--color-accent);color:#fff;padding-left:var(--space-4)}
+.slot.now span{color:#fff}
+.events{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-6)}
+.event{border-top:2px solid var(--color-border);padding-top:var(--space-3)}
+.event .d{font-family:var(--font-display);font-weight:800;font-size:44px;line-height:1}
+.event p{font-size:15px}
+.btn{font-family:var(--font-display);font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.04em;background:var(--color-text);color:var(--color-bg);border:0;padding:var(--space-2) var(--space-6);cursor:pointer;transition:background var(--duration-base)}
+.btn:hover{background:var(--color-accent)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.35;cursor:not-allowed;background:var(--color-text)}
+.row{display:flex;gap:var(--space-4);align-items:center;flex-wrap:wrap;margin-top:var(--space-6)}
+@media (max-width:900px){.intro{grid-template-columns:1fr}.exhibits{grid-template-columns:1fr 1fr}.today{grid-template-columns:1fr 1fr}.slot{border-bottom:1px solid rgb(17 17 17 / .2);padding-left:var(--space-4)}.events{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.exhibits,.today,.events{grid-template-columns:1fr}.slot{border-right:0}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><span>МГТУ им. Н. Э. Баумана · Личный кабинет студента</span><span>Алина Морозова, ИУ7-31Б · <a href="#">Выйти</a></span></div>
+  <nav aria-label="Разделы"><a href="#" aria-current="page">Коллекция</a><a href="#">Расписание</a><a href="#">Сессия</a><a href="#">Справки</a><a href="#">Библиотека</a></nav>
+</header>
+
+<section class="intro">
+  <h1>Коллекция<br>семестра № 3</h1>
+  <aside>
+    <dl>
+      <dt>Экспонатов</dt><dd>6 дисциплин</dd>
+      <dt>Средний балл</dt><dd>73,3 из 100</dd>
+      <dt>Неделя</dt><dd>16-я, знаменатель</dd>
+      <dt>Закрытие</dt><dd>сессия с 12 января</dd>
+    </dl>
+  </aside>
+</section>
+
+<section class="hall" aria-labelledby="h-today">
+  <h2 id="h-today">Зал 1. Сегодня, 14 декабря <small>5 пар · <a href="#">вся неделя</a></small></h2>
+  <div class="today">
+    <div class="slot"><time>08:30</time><b>Матанализ</b><span>лекция · 218л</span></div>
+    <div class="slot now"><time>10:15</time><b>Дискретная математика</b><span>сейчас · семинар · 502ю</span></div>
+    <div class="slot"><time>12:00</time><b>ТиСД</b><span>лабораторная · 306л</span></div>
+    <div class="slot"><time>13:50</time><b>Физика</b><span>лекция · 501ю</span></div>
+    <div class="slot"><time>15:40</time><b>Иностранный язык</b><span>практика · 412</span></div>
+  </div>
+</section>
+
+<section class="hall" aria-labelledby="h-coll">
+  <h2 id="h-coll">Зал 2. Постоянная экспозиция <small>рейтинг из 100</small></h2>
+  <div class="exhibits">
+    <a class="ex" href="#">
+      <div class="obj"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="14" r="9" fill="#111"/><circle cx="32" cy="46" r="9" fill="#111"/><circle cx="88" cy="46" r="9" fill="#e8530a"/><circle cx="18" cy="78" r="7" fill="#111"/><circle cx="46" cy="78" r="7" fill="#111"/><path d="M60 14L32 46M60 14l28 32M32 46L18 78M32 46l14 32" stroke="#111" stroke-width="3"/></svg></div>
+      <div class="plate"><span class="no">Экспонат 01 · лаб. работы</span><b>Типы и структуры данных</b><span class="sc">91</span><span class="meta">Орлов П. Н. · ЛР № 5 до 16.12</span></div>
+    </a>
+    <a class="ex" href="#">
+      <div class="obj"><svg viewBox="0 0 120 90" aria-hidden="true"><text x="60" y="58" text-anchor="middle" font-family="Fira Sans Extra Condensed" font-weight="800" font-size="52" fill="#111">Aa</text><rect x="14" y="70" width="92" height="5" fill="#e8530a"/></svg></div>
+      <div class="plate"><span class="no">Экспонат 02 · практика</span><b>Иностранный язык</b><span class="sc">82</span><span class="meta">Миронова Т. И.</span></div>
+    </a>
+    <a class="ex" href="#">
+      <div class="obj"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M8 80 C30 80 34 10 60 10 S90 80 112 80" fill="none" stroke="#111" stroke-width="4"/><path d="M8 84h104M10 6v80" stroke="#111" stroke-width="1.5"/><circle cx="60" cy="10" r="5" fill="#e8530a"/></svg></div>
+      <div class="plate"><span class="no">Экспонат 03 · лекции</span><b>Математический анализ</b><span class="sc">78</span><span class="meta">Кузнецов А. В. · экзамен 12.01</span></div>
+    </a>
+    <a class="ex" href="#">
+      <div class="obj"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M10 45h20l6-14 10 28 10-28 10 28 10-28 6 14h28" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round"/><circle cx="10" cy="45" r="4" fill="#e8530a"/><circle cx="110" cy="45" r="4" fill="#e8530a"/></svg></div>
+      <div class="plate"><span class="no">Экспонат 04 · лаб. работы</span><b>Электротехника</b><span class="sc">70</span><span class="meta">зачёт 24.12</span></div>
+    </a>
+    <a class="ex" href="#">
+      <div class="obj"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="14" y="14" width="40" height="40" fill="none" stroke="#111" stroke-width="4"/><circle cx="76" cy="50" r="26" fill="none" stroke="#111" stroke-width="4"/><path d="M54 34h0" stroke="#e8530a"/><rect x="50" y="30" width="8" height="8" fill="#e8530a"/></svg></div>
+      <div class="plate"><span class="no">Экспонат 05 · семинары</span><b>Дискретная математика</b><span class="sc">64</span><span class="meta">Белова Е. С. · РК-2 17.12</span></div>
+    </a>
+    <a class="ex risk" href="#">
+      <div class="obj"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 6v34" stroke="#111" stroke-width="2"/><circle cx="84" cy="62" r="12" fill="#e8530a"/><path d="M60 6L84 62" stroke="#111" stroke-width="3"/><path d="M36 62a24 24 0 0148 0" fill="none" stroke="#111" stroke-width="1.5" stroke-dasharray="3 4"/><rect x="40" y="2" width="40" height="5" fill="#111"/></svg></div>
+      <div class="plate"><span class="no">Экспонат 06 · на реставрации</span><b>Физика</b><span class="sc">55</span><span class="meta">до допуска −5 · ДЗ № 3 до 18.12</span></div>
+    </a>
+  </div>
+  <div class="row"><button class="btn">Сдать работу</button><a href="#">Как считается рейтинг →</a></div>
+</section>
+
+<section class="hall" aria-labelledby="h-ev">
+  <h2 id="h-ev">Зал 3. Скоро <small>сессия и события</small></h2>
+  <div class="events">
+    <div class="event"><p class="d">17.12</p><p>РК-2 по дискретной математике, 502ю</p></div>
+    <div class="event"><p class="d">21.12</p><p>Начало зачётной недели</p></div>
+    <div class="event"><p class="d">25.12</p><p>Стипендия, 4 100 ₽</p></div>
+    <div class="event"><p class="d">12.01</p><p>Экзамен по матанализу, 09:00, 218л</p></div>
+  </div>
+  <div class="row"><button class="btn">Добавить в календарь</button><button class="btn" disabled>Записаться на пересдачу</button></div>
+</section>
+</body>
+</html>

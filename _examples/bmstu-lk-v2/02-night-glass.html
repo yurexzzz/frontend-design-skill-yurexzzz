@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · Ночное стекло — кабинет студента МГТУ</title>
+<!-- Развитие вашего портала: тёмно-синий, хром, стекло. Референсы-продукты: Arc (боковая панель-рейл), Apple Vision Pro (стеклянные панели со светящимся ободком),
+     Raycast (выезжающий помощник по Ctrl K). Плотность: плотная; контраст: резкий; температура: холодная; шрифт: Manrope + JetBrains Mono; углы: 20px; motion: живая линия «сейчас». -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a1c; --text:#eef1ff; --muted:rgb(214 222 255 / .62); --faint:rgb(214 222 255 / .35);
+  --panel:linear-gradient(160deg,rgb(255 255 255 / .075),rgb(255 255 255 / .03));
+  --rim:linear-gradient(160deg,rgb(255 255 255 / .32),rgb(255 255 255 / .04) 40%,rgb(120 150 255 / .25));
+  --accent:#4b74ff; --accent-2:#8fa8ff; --amber:#ffb547; --red:#ff6b5a; --green:#3ed69b;
+  --font:"Manrope",system-ui,sans-serif; --mono:"JetBrains Mono",monospace;
+  --r:20px; --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;
+  --ease:cubic-bezier(.22,1,.36,1); --fast:160ms; --base:360ms;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.45;min-height:100vh;
+  background-image:radial-gradient(70vw 50vw at 85% -10%,rgb(75 116 255 / .32),transparent 60%),radial-gradient(50vw 40vw at -10% 110%,rgb(90 60 255 / .22),transparent 60%);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.mono{font-family:var(--mono);font-size:12px}
+.muted{color:var(--muted)}
+/* стеклянная панель со светящимся ободком */
+.panel{position:relative;background:var(--panel);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-radius:var(--r);box-shadow:0 24px 60px -30px rgb(0 0 0 / .8)}
+.panel::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.app{display:grid;grid-template-columns:76px 1fr;min-height:100vh}
+/* рейл */
+.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;gap:6px;padding:var(--s4) 0;border-right:1px solid rgb(255 255 255 / .06);background:rgb(6 10 28 / .6);backdrop-filter:blur(12px)}
+.logo{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin-bottom:var(--s4);font-weight:800;font-size:13px;letter-spacing:-.03em;
+  background:linear-gradient(160deg,#fff 0%,#a9b4dc 30%,#46507a 52%,#dfe5ff 70%,#7480b0 100%);color:#0b1030;box-shadow:inset 0 1px 0 #fff,0 0 24px rgb(75 116 255 / .5)}
+.rail button{width:56px;display:grid;justify-items:center;gap:3px;padding:8px 0;border-radius:14px;border:0;background:none;color:var(--faint);font-size:11px;font-weight:600;cursor:pointer;transition:color var(--fast),background var(--fast)}
+.rail button svg{width:22px;height:22px}
+.rail button:hover{color:var(--text);background:rgb(255 255 255 / .05)}
+.rail button[aria-current=page]{color:#fff;background:rgb(75 116 255 / .2);box-shadow:inset 0 0 0 1px rgb(143 168 255 / .4)}
+.rail .sp{flex:1}
+.ava{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:linear-gradient(135deg,#4b74ff,#a37bff)}
+/* контент */
+.main{padding:var(--s5) clamp(16px,2.5vw,32px) 120px;max-width:1440px;width:100%}
+.topbar{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s5);flex-wrap:wrap}
+.topbar h1{font-size:28px;font-weight:800;letter-spacing:-.03em;margin-right:auto}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgb(255 255 255 / .06);border:1px solid rgb(255 255 255 / .1);font-weight:600;font-size:13px;white-space:nowrap}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.kbd{font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:6px;background:rgb(255 255 255 / .1)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:12px;border:1px solid rgb(255 255 255 / .12);background:rgb(255 255 255 / .06);font-weight:600;cursor:pointer;transition:background var(--fast),transform var(--fast) var(--ease)}
+.btn:hover{background:rgb(255 255 255 / .12)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:linear-gradient(180deg,#5d82ff,#3a62f0);border-color:rgb(255 255 255 / .2);box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),0 10px 24px -10px rgb(75 116 255 / .9)}
+.btn.primary:hover{background:linear-gradient(180deg,#6e8fff,#4069ff)}
+.view{display:none;animation:in var(--base) var(--ease)}.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:var(--s5)}
+.stack{display:grid;gap:var(--s5);align-content:start}
+.p{padding:var(--s5)}
+.p h2{font-size:15px;font-weight:700;display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s4)}
+.p h2 .r{margin-left:auto}
+/* таймлайн дня */
+.day{position:relative;display:grid;grid-template-columns:56px 1fr;height:calc(var(--hpx) * 11)}
+.day{--hpx:64px}
+.hours{display:grid;grid-auto-rows:var(--hpx)}
+.hours span{font-family:var(--mono);font-size:11px;color:var(--faint);transform:translateY(-7px)}
+.lane{position:relative;border-left:1px solid rgb(255 255 255 / .08);background:repeating-linear-gradient(to bottom,rgb(255 255 255 / .06) 0 1px,transparent 1px var(--hpx))}
+.ev{position:absolute;left:12px;right:12px;border-radius:14px;padding:10px 14px;background:rgb(255 255 255 / .06);border:1px solid rgb(255 255 255 / .1);display:flex;gap:var(--s4);align-items:flex-start;cursor:pointer;transition:background var(--fast),transform var(--fast) var(--ease)}
+.ev:hover{background:rgb(255 255 255 / .1);transform:translateX(2px)}
+.ev .t{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.ev b{display:block;font-size:15px;line-height:1.2}
+.ev small{color:var(--muted)}
+.ev.done{opacity:.45}
+.ev.now{background:linear-gradient(160deg,rgb(75 116 255 / .35),rgb(75 116 255 / .12));border-color:rgb(143 168 255 / .55);box-shadow:0 0 30px -6px rgb(75 116 255 / .6)}
+.ev .room{margin-left:auto;text-align:right;font-weight:700}
+.ev .room small{display:block;font-weight:500}
+.walk{position:absolute;left:28px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--amber)}
+.walk::before{content:"";width:2px;height:18px;background:repeating-linear-gradient(to bottom,var(--amber) 0 3px,transparent 3px 6px)}
+.walk.calm{color:var(--muted)}.walk.calm::before{background:repeating-linear-gradient(to bottom,var(--faint) 0 3px,transparent 3px 6px)}
+.nowline{position:absolute;left:-6px;right:0;height:2px;background:var(--red);box-shadow:0 0 12px var(--red);z-index:2;pointer-events:none}
+.nowline::before{content:attr(data-t);position:absolute;left:-52px;top:-9px;font-family:var(--mono);font-size:11px;font-weight:500;color:#fff;background:var(--red);padding:1px 6px;border-radius:6px}
+/* виджеты */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3)}
+.kpi{padding:var(--s4);border-radius:16px;background:rgb(255 255 255 / .04);border:1px solid rgb(255 255 255 / .08)}
+.kpi b{display:block;font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.kpi.warn b{color:var(--amber)}
+.list{display:grid;gap:2px}
+.li{display:flex;align-items:center;gap:var(--s3);padding:10px 12px;border-radius:12px;transition:background var(--fast)}
+.li:hover{background:rgb(255 255 255 / .05)}
+.li .g{flex:1;min-width:0}
+.li small{display:block;color:var(--muted)}
+.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.t-a{background:rgb(255 181 71 / .15);color:var(--amber)}.t-g{background:rgb(62 214 155 / .14);color:var(--green)}.t-b{background:rgb(75 116 255 / .2);color:var(--accent-2)}.t-r{background:rgb(255 107 90 / .15);color:var(--red)}
+.meter{flex:1;height:6px;border-radius:999px;background:rgb(255 255 255 / .08);overflow:hidden}
+.meter i{display:block;height:100%;width:var(--v);border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.meter.hot i{background:linear-gradient(90deg,#ff9b47,var(--red))}
+/* неделя */
+.tools{display:flex;gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s4);align-items:center}
+.seg{display:inline-flex;padding:3px;border-radius:12px;background:rgb(255 255 255 / .05);border:1px solid rgb(255 255 255 / .08)}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:9px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed=true]{background:rgb(255 255 255 / .12);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255 / .15)}
+.wk{display:grid;grid-template-columns:80px repeat(6,minmax(140px,1fr));border-radius:16px;overflow:auto;border:1px solid rgb(255 255 255 / .08)}
+.wk > div{border-right:1px solid rgb(255 255 255 / .06);border-bottom:1px solid rgb(255 255 255 / .06);padding:8px;min-height:96px}
+.wk .h{min-height:auto;font-weight:700;padding:12px;background:rgb(255 255 255 / .03)}
+.wk .h.today{color:var(--accent-2);box-shadow:inset 0 -2px 0 var(--accent)}
+.wk .sl{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.wk .sl b{display:block;color:var(--muted);font-family:var(--font);font-size:12px}
+.card{display:block;width:100%;text-align:left;height:100%;padding:10px;border-radius:12px;border:1px solid rgb(255 255 255 / .1);background:rgb(255 255 255 / .05);cursor:pointer;transition:background var(--fast)}
+.card:hover{background:rgb(255 255 255 / .1)}
+.card b{display:block;font-size:13px;line-height:1.2;margin-bottom:4px}
+.card small{color:var(--muted);font-size:12px;display:block}
+.card .k{display:inline-block;font-size:11px;font-weight:700;margin-bottom:6px}
+.k.lec{color:var(--accent-2)}.k.sem{color:var(--green)}.k.lab{color:var(--amber)}.k.cons{color:#c59bff}
+.card.dim{opacity:.18}
+.card.now{border-color:var(--accent);box-shadow:0 0 24px -6px rgb(75 116 255 / .8)}
+/* заявки */
+.qr{aspect-ratio:1;border-radius:16px;display:grid;place-items:center;background:rgb(255 255 255 / .04);border:1px dashed rgb(255 255 255 / .2);position:relative;overflow:hidden}
+.qr .scan{position:absolute;left:10%;right:10%;height:2px;background:var(--accent-2);box-shadow:0 0 16px var(--accent);animation:scan 2.4s ease-in-out infinite}
+@keyframes scan{0%,100%{top:15%}50%{top:85%}}
+/* помощник */
+.drawer{position:fixed;right:16px;top:16px;bottom:16px;width:min(420px,calc(100vw - 32px));z-index:40;display:flex;flex-direction:column;transform:translateX(calc(100% + 24px));transition:transform var(--base) var(--ease)}
+.drawer.on{transform:none}
+.drawer header{display:flex;align-items:center;gap:var(--s2);padding:var(--s4) var(--s5);border-bottom:1px solid rgb(255 255 255 / .08)}
+.log{flex:1;overflow-y:auto;padding:var(--s5);display:flex;flex-direction:column;gap:var(--s3)}
+.m{padding:12px 14px;border-radius:16px;max-width:88%;line-height:1.45}
+.m.me{align-self:flex-end;background:var(--accent);border-bottom-right-radius:6px}
+.m.bot{background:rgb(255 255 255 / .07);border:1px solid rgb(255 255 255 / .1);border-bottom-left-radius:6px}
+.m.bot .btn{margin-top:10px;padding:6px 12px;font-size:13px}
+.dock{position:fixed;left:calc(76px + (100vw - 76px)/2);bottom:20px;transform:translateX(-50%);width:min(760px,calc(100vw - 120px));z-index:30;padding:8px;display:grid;gap:8px}
+.dock form{display:flex;gap:8px}
+.dock input{flex:1;border:0;background:rgb(255 255 255 / .05);border-radius:12px;padding:11px 14px;outline:none}
+.dock input:focus{box-shadow:0 0 0 2px rgb(143 168 255 / .5)}
+.sug{display:flex;gap:6px;flex-wrap:wrap}
+.sug button{border:1px solid rgb(255 255 255 / .1);background:rgb(255 255 255 / .04);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.sug button:hover{color:#fff;background:rgb(255 255 255 / .1)}
+.toast{position:fixed;top:20px;left:50%;transform:translate(-50%,-80px);padding:10px 18px;border-radius:12px;font-weight:700;z-index:60;transition:transform var(--base) var(--ease)}
+.toast.on{transform:translate(-50%,0)}
+@media (max-width:1100px){.grid{grid-template-columns:1fr}}
+@media (max-width:700px){
+  .app{grid-template-columns:1fr}.rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;padding:6px;z-index:35;border-right:0;border-top:1px solid rgb(255 255 255 / .08)}
+  .logo,.rail .sp,.ava{display:none}.main{padding-bottom:220px}.dock{left:50%;bottom:76px;width:calc(100vw - 24px)}.kpis{grid-template-columns:1fr 1fr 1fr}
+  .topbar .chip.hide-m{display:none}.ev .room{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Разделы">
+    <div class="logo" aria-label="МГТУ">МГТУ</div>
+    <button data-v="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Главная</button>
+    <button data-v="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Неделя</button>
+    <button data-v="tickets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14.5 6.5l3 3M4 20l1-4L15.5 5.5a2.1 2.1 0 013 3L8 19z"/></svg>Заявки</button>
+    <button data-open="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/></svg>Помощь</button>
+    <span class="sp"></span>
+    <span class="ava" id="ava" title="Профиль"></span>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <h1 id="title">Главная</h1>
+      <span class="chip hide-m"><span class="dot"></span><span id="wk"></span></span>
+      <button class="btn" data-open="ai">Спросить <span class="kbd">Ctrl K</span></button>
+    </div>
+
+    <section class="view on" id="v-home">
+      <div class="grid">
+        <div class="panel p">
+          <h2>Маршрут дня <span class="r mono muted" id="daylabel"></span></h2>
+          <div class="day" id="day"><div class="hours" id="hours"></div><div class="lane" id="lane"></div></div>
+        </div>
+        <div class="stack">
+          <div class="panel p">
+            <h2>Сводка</h2>
+            <div class="kpis"><div class="kpi"><span class="muted">Рейтинг</span><b id="avg"></b></div><div class="kpi warn"><span class="muted">Дедлайны</span><b>3</b></div><div class="kpi"><span class="muted">До сессии</span><b>29 дн</b></div></div>
+          </div>
+          <div class="panel p"><h2>Изменения в расписании <span class="r tag t-a">2</span></h2><div class="list" id="changes"></div></div>
+          <div class="panel p"><h2>Загрузка корпусов <span class="r mono muted">обновлено 10:20</span></h2><div class="list" id="load"></div></div>
+          <div class="panel p"><h2>Свободно сейчас</h2><div class="list" id="free"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-week">
+      <div class="tools">
+        <div class="seg" id="par"><button data-p="ch" aria-pressed="false">Числитель</button><button data-p="zn" aria-pressed="true">Знаменатель</button></div>
+        <div class="seg" id="kind"><button data-k="all" aria-pressed="true">Все</button><button data-k="lec" aria-pressed="false">Лекции</button><button data-k="sem" aria-pressed="false">Семинары</button><button data-k="lab" aria-pressed="false">Лабы</button></div>
+        <span class="muted" style="margin-left:auto">Группа <b id="grp" style="color:#fff"></b></span>
+        <button class="btn" onclick="toast('Файл schedule.ics скачан')">Экспорт .ics</button>
+      </div>
+      <div class="panel" style="padding:0"><div class="wk" id="wkgrid"></div></div>
+    </section>
+
+    <section class="view" id="v-tickets">
+      <div class="grid">
+        <div class="panel p"><h2>Мои заявки</h2><div class="list" id="tickets"></div></div>
+        <div class="panel p">
+          <h2>Сканировать QR у двери</h2>
+          <div class="qr" id="qr"><span class="scan"></span><div style="text-align:center"><b style="font-size:16px">Наведите камеру на QR-код аудитории</b><p class="muted">или нажмите, чтобы выбрать 515ю</p></div></div>
+          <div id="qrform" style="display:none;margin-top:16px">
+            <p class="muted" style="margin-bottom:10px">Аудитория <b style="color:#fff">515ю</b>, ГУК. Что случилось?</p>
+            <div class="sug" id="issues"><button>Проектор</button><button>Компьютер</button><button>Свет</button><button>Мебель</button><button>Доска</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="dock panel" id="dock">
+  <div class="sug" id="sug"></div>
+  <form id="dockform"><input id="dq" placeholder="Вопрос по расписанию, документам или броням…" aria-label="Вопрос помощнику"><button class="btn primary" type="submit">Спросить</button></form>
+</div>
+
+<aside class="drawer panel" id="ai" aria-label="Помощник">
+  <header><b style="font-size:16px">Помощник</b><span class="tag t-b">beta</span><button class="btn" style="margin-left:auto;padding:6px 10px" data-close aria-label="Закрыть">Esc</button></header>
+  <div class="log" id="log" aria-live="polite"></div>
+</aside>
+<div class="toast panel" id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script>
+const D = LK, $ = s => document.querySelector(s), S = D.slots;
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2000); };
+$('#ava').textContent = D.student.initials; $('#grp').textContent = D.student.group;
+$('#wk').textContent = `${D.today.week} неделя · ${D.parityName(D.today.parity)}`;
+$('#daylabel').textContent = `${D.today.label} · ${D.today.now}`;
+$('#avg').textContent = D.average().toString().replace('.', ',');
+
+// день: 08:00–19:00
+const H0 = 8 * 60, hpx = 64, y = t => (D.toMin(t) - H0) / 60 * hpx;
+$('#hours').innerHTML = Array.from({ length: 11 }, (_, i) => `<span>${String(8 + i).padStart(2, '0')}:00</span>`).join('');
+let lane = '';
+const route = D.route();
+route.forEach(x => {
+  if (x.type === 'lesson') {
+    const l = x.l, st = D.status(l), top = y(S[l.s][0]), h = y(S[l.s][1]) - top;
+    lane += `<button class="ev ${st}" style="top:${top}px;height:${h - 4}px" data-les="${D.lessons.indexOf(l)}">
+      <span class="t">${S[l.s][0]}<br>${S[l.s][1]}</span><span><b>${l.title}</b><small>${l.kind} · ${l.teacher}</small></span>
+      <span class="room">${l.room}<small class="muted">${l.b}</small></span></button>`;
+  }
+});
+route.forEach((x, i) => {
+  if (x.type !== 'walk') return;
+  const prev = route[i - 1].l, top = y(S[prev.s][1]) - 2;
+  lane += `<div class="walk ${x.from === x.to ? 'calm' : ''}" style="top:${top}px">${x.from === x.to ? `перерыв ${x.gap} мин` : `${x.from} → ${x.to}: идти ${x.min} мин${x.crowded ? ', затор' : ''}`}</div>`;
+});
+lane += `<div class="nowline" data-t="${D.today.now}" style="top:${y(D.today.now)}px"></div>`;
+$('#lane').innerHTML = lane;
+
+$('#changes').innerHTML = D.changes.map(c => `<div class="li"><div class="g"><b>${c.when}</b><small>${c.text}</small></div></div>`).join('');
+$('#load').innerHTML = D.load.map(l => `<div class="li"><b style="width:40px">${l.b}</b><div class="meter ${l.pct > 70 ? 'hot' : ''}"><i style="--v:${l.pct}%"></i></div><span class="mono">${l.pct}%</span></div>`).join('');
+$('#free').innerHTML = D.freeRooms.map(r => `<div class="li"><div class="g"><b>${r.room} · ${r.b}</b><small>${r.seats} мест${r.projector ? ' · проектор' : ''} · свободна до ${r.until}</small></div><button class="btn" data-book="${r.room}">Бронь</button></div>`).join('');
+
+// неделя
+let par = D.today.parity, kind = 'all';
+function week() {
+  let h = '<div class="h"></div>' + D.days.map((d, i) => `<div class="h ${i === D.today.d ? 'today' : ''}">${d} <span class="muted">${D.dates[i]}.12</span></div>`).join('');
+  S.forEach((s, si) => {
+    h += `<div class="sl"><b>${si + 1} пара</b>${s[0]}<br>${s[1]}</div>`;
+    D.days.forEach((_, di) => {
+      const l = D.dayLessons(di, par).find(x => x.s === si), k = l && D.kinds[l.kind];
+      const now = l && par === D.today.parity && di === D.today.d && D.status(l) === 'now';
+      h += `<div>${l ? `<button class="card ${kind !== 'all' && k !== kind ? 'dim' : ''} ${now ? 'now' : ''}" data-les="${D.lessons.indexOf(l)}"><span class="k ${k}">${l.kind}</span><b>${l.title}</b><small>${l.teacher}</small><small>${l.room} · ${l.b}</small></button>` : ''}</div>`;
+    });
+  });
+  $('#wkgrid').innerHTML = h;
+}
+week();
+const segs = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b); week(); });
+segs('#par', b => par = b.dataset.p); segs('#kind', b => kind = b.dataset.k);
+
+// заявки
+const ST = { work: ['в обработке', 't-a'], done: ['исполнено', 't-g'], new: ['отправлена', 't-b'] };
+const tickets = () => $('#tickets').innerHTML = D.tickets.map(t => `<div class="li"><div class="g"><b>${t.to} · ${t.room}</b><small>${t.text}</small><small class="mono">${t.id} · ${t.created}</small></div><span class="tag ${ST[t.status][1]}">${ST[t.status][0]}</span></div>`).join('');
+tickets();
+$('#qr').onclick = () => { $('#qrform').style.display = 'block'; $('#qr .scan').style.display = 'none'; };
+$('#issues').onclick = e => { if (e.target.tagName !== 'BUTTON') return; D.tickets.unshift({ id: 'T-' + (2042 + D.tickets.length), to: 'ИТ-служба', room: '515ю', text: e.target.textContent + ': не работает', status: 'new', created: 'только что' }); tickets(); toast('Заявка отправлена в ИТ-службу'); };
+
+// помощник
+const log = $('#log'), drawer = $('#ai');
+const say = (w, t) => { const d = document.createElement('div'); d.className = 'm ' + w; d.innerHTML = t; log.append(d); log.scrollTop = log.scrollHeight; };
+say('bot', 'Ищу по расписанию, аудиториям и документам. Заявки создаю только после вашего подтверждения.');
+const ask = q => { if (!q.trim()) return; drawer.classList.add('on'); say('me', q); setTimeout(() => { const r = D.ask(q); say('bot', r.text + (r.action ? `<br><button class="btn primary" onclick="toast('Готово')">${r.action}</button>` : '')); }, 400); };
+$('#sug').innerHTML = D.suggestions.map(s => `<button type="button">${s}</button>`).join('');
+$('#sug').onclick = e => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent); };
+$('#dockform').onsubmit = e => { e.preventDefault(); ask($('#dq').value); $('#dq').value = ''; };
+
+// навигация и клики
+const titles = { home: 'Главная', week: 'Расписание', tickets: 'Поломки и справки' };
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-v]');
+  if (v) { document.querySelectorAll('.rail [data-v]').forEach(b => b.toggleAttribute('aria-current', b === v)); document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v.dataset.v)); $('#title').textContent = titles[v.dataset.v]; }
+  if (e.target.closest('[data-open]')) { drawer.classList.add('on'); $('#dq').focus(); }
+  if (e.target.closest('[data-close]')) drawer.classList.remove('on');
+  const b = e.target.closest('[data-book]'); if (b) { b.disabled = true; b.textContent = 'Отправлено'; toast(`Бронь ${b.dataset.book} на рассмотрении`); }
+  const l = e.target.closest('[data-les]');
+  if (l) { const x = D.lessons[+l.dataset.les]; drawer.classList.add('on'); say('bot', `<b>${x.title}</b><br>${D.daysLong[x.d]}, ${S[x.s][0]}–${S[x.s][1]} · ${x.kind}<br>${x.teacher}<br>${x.room}, ${D.buildings[x.b]}<br><button class="btn primary" onclick="toast('Маршрут построен')">Маршрут до ${x.room}</button>`); }
+});
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); drawer.classList.add('on'); $('#dq').focus(); } if (e.key === 'Escape') drawer.classList.remove('on'); });
+</script>
+</body>
+</html>

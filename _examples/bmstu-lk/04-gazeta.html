@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · Газета — ЛК студента МГТУ</title>
+<!-- Направление: editorial (every.to, apartamento, theverge — медийная сетка). Плотность: плотно; контраст: резкий;
+     температура: тёплая газетная бумага; шрифт: Playfair Display + PT Serif + PT Sans Narrow; углы: 0; motion: статика. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-bg:#f5efe2; --color-surface:#ebe3d0; --color-text:#1d1a16; --color-text-muted:#5e574b; --color-border:#1d1a16; --color-accent:#c8102e;
+  --font-display:"Playfair Display",serif; --font-text:"PT Serif",serif; --font-label:"PT Sans Narrow",sans-serif;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;
+  --duration-fast:150ms;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-text);font-size:16px;line-height:1.5}
+.page{max-width:1240px;margin:0 auto;padding:var(--space-4) var(--space-6) var(--space-12)}
+.kick{font-family:var(--font-label);text-transform:uppercase;letter-spacing:.08em;font-size:13px;font-weight:700}
+.kick.red{color:var(--color-accent)}
+.top{display:flex;justify-content:space-between;gap:var(--space-4);border-bottom:1px solid var(--color-border);padding-bottom:var(--space-2);font-family:var(--font-label);font-size:14px}
+.mast{text-align:center;padding:var(--space-4) 0 var(--space-2)}
+.mast h1{font-family:var(--font-display);font-weight:900;font-size:clamp(2.6rem,8vw,7rem);line-height:.9;letter-spacing:-.035em}
+.mast p{font-style:italic;color:var(--color-text-muted);margin-top:var(--space-2)}
+.dateline{display:flex;justify-content:space-between;gap:var(--space-4);border-top:3px double var(--color-border);border-bottom:1px solid var(--color-border);padding:6px 0;font-family:var(--font-label);font-size:14px;text-transform:uppercase;letter-spacing:.06em;flex-wrap:wrap}
+nav{display:flex;justify-content:center;gap:var(--space-6);padding:var(--space-2) 0;border-bottom:3px solid var(--color-border);font-family:var(--font-label);font-size:16px;flex-wrap:wrap}
+nav a{color:inherit;text-decoration:none}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+nav a[aria-current]{color:var(--color-accent);font-weight:700}
+a:focus-visible,button:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.front{display:grid;grid-template-columns:260px 1fr 280px;gap:0;margin-top:var(--space-6)}
+.front > *{padding:0 var(--space-6)}
+.front > * + *{border-left:1px solid var(--color-border)}
+.front > :first-child{padding-left:0}.front > :last-child{padding-right:0}
+.lead h2{font-family:var(--font-display);font-weight:900;font-size:clamp(2rem,4vw,3.4rem);line-height:1;letter-spacing:-.025em;margin:var(--space-2) 0 var(--space-4)}
+.lead .deck{font-size:20px;font-style:italic;line-height:1.35;margin-bottom:var(--space-4)}
+.lead .body{columns:2;column-gap:var(--space-6);column-rule:1px solid rgb(29 26 22 / .25);text-align:justify;hyphens:auto}
+.lead .body p + p{text-indent:1.5em}
+.lead .body p:first-child::first-letter{font-family:var(--font-display);font-weight:900;float:left;font-size:4.2em;line-height:.8;padding:6px 8px 0 0;color:var(--color-accent)}
+.fig{margin:var(--space-6) 0 var(--space-2);border:1px solid var(--color-border);background:var(--color-surface);padding:var(--space-4)}
+.fig svg{display:block;width:100%;height:auto}
+figcaption{font-family:var(--font-label);font-size:14px;color:var(--color-text-muted)}
+h3{font-family:var(--font-display);font-weight:700;font-size:22px;line-height:1.1;margin:var(--space-2) 0 var(--space-3)}
+.sched{list-style:none;padding:0}
+.sched li{padding:var(--space-3) 0;border-bottom:1px solid rgb(29 26 22 / .25)}
+.sched li:last-child{border:0}
+.sched time{font-family:var(--font-label);font-weight:700;font-size:15px}
+.sched b{display:block;font-size:17px;line-height:1.25}
+.sched span{font-size:14px;color:var(--color-text-muted);font-style:italic}
+.sched li.now time{color:var(--color-accent)}
+.box{border:3px double var(--color-border);padding:var(--space-4);margin-bottom:var(--space-6)}
+.quotes{width:100%;border-collapse:collapse;font-family:var(--font-label);font-size:16px}
+.quotes td{padding:5px 0;border-bottom:1px dotted rgb(29 26 22 / .5)}
+.quotes td:nth-child(2),.quotes td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
+.up{color:#1f6b3a}.dn{color:var(--color-accent)}
+.ads{display:grid;gap:var(--space-3)}
+.ad{border:1px solid var(--color-border);padding:var(--space-3);font-size:14px;line-height:1.4}
+.ad b{font-family:var(--font-label);text-transform:uppercase;letter-spacing:.06em;font-size:13px;display:block}
+.forecast{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-top:1px solid var(--color-border);border-bottom:1px solid var(--color-border);margin-top:var(--space-2)}
+.forecast div{padding:var(--space-3) var(--space-1)}
+.forecast div + div{border-left:1px solid rgb(29 26 22 / .3)}
+.forecast big{display:block;font-family:var(--font-display);font-weight:900;font-size:30px;line-height:1}
+.forecast small{font-family:var(--font-label);font-size:13px}
+.btn{font-family:var(--font-label);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:var(--color-text);color:var(--color-bg);border:0;padding:var(--space-2) var(--space-4);cursor:pointer;margin-top:var(--space-3);transition:background var(--duration-fast)}
+.btn:hover{background:var(--color-accent)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid var(--color-border);margin-top:var(--space-8);padding-top:var(--space-4);gap:var(--space-6)}
+.strip article p{font-size:15px}
+@media (max-width:1000px){.front{grid-template-columns:1fr 1fr}.lead{grid-column:1 / -1;order:-1;padding:0 0 var(--space-6)!important;border-left:0!important;border-bottom:1px solid var(--color-border);margin-bottom:var(--space-6)}
+  .front > :nth-child(1){padding-left:0;border-left:0}.strip{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.front{grid-template-columns:1fr}.front > *{padding:0!important;border-left:0!important}.front > * + *{margin-top:var(--space-6)}
+  .lead .body{columns:1}.strip{grid-template-columns:1fr}.top span:last-child{display:none}.page{padding:var(--space-3) var(--space-4)}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><span>Личный кабинет · А. Морозова, ИУ7-31Б</span><span>Выйти</span></div>
+  <header class="mast">
+    <h1>Бауманский курьер</h1>
+    <p>Ежедневная газета одного студента · основана в 1830 году (в некотором смысле)</p>
+  </header>
+  <div class="dateline"><span>Понедельник, 14 декабря 2026</span><span>Выпуск № 16 · знаменатель</span><span>Тираж: 1 экз.</span></div>
+  <nav aria-label="Рубрики"><a href="#" aria-current="page">Главное</a><a href="#">Расписание</a><a href="#">Рейтинг</a><a href="#">Сессия</a><a href="#">Справки</a><a href="#">Библиотека</a><a href="#">Общежитие</a></nav>
+
+  <main class="front">
+    <aside aria-labelledby="h-day">
+      <p class="kick">Программа дня</p>
+      <h3 id="h-day">Пять пар и одна лабораторная</h3>
+      <ul class="sched">
+        <li><time>08:30</time><b>Математический анализ</b><span>лекция, 218л</span></li>
+        <li class="now"><time>10:15 · сейчас</time><b>Дискретная математика</b><span>семинар, 502ю</span></li>
+        <li><time>12:00</time><b>Типы и структуры данных</b><span>лабораторная, 306л</span></li>
+        <li><time>13:50</time><b>Физика</b><span>лекция, 501ю</span></li>
+        <li><time>15:40</time><b>Иностранный язык</b><span>практика, 412</span></li>
+      </ul>
+    </aside>
+
+    <article class="lead">
+      <p class="kick red">Срочно · Успеваемость</p>
+      <h2>Физика тянет рейтинг вниз: до спасительного ДЗ четыре дня</h2>
+      <p class="deck">55 баллов из 100 при пороге допуска в 60. Редакция выяснила, что спасёт положение.</p>
+      <div class="body">
+        <p>По данным электронного журнала, студентка группы ИУ7-31Б набрала по физике 55 баллов. До допуска к экзамену не хватает пяти. Ближайшая возможность их получить — домашнее задание № 3 о колебаниях, срок сдачи 18 декабря.</p>
+        <p>Остальные предметы держатся уверенно. Типы и структуры данных — 91 балл, лучший результат семестра. Лабораторную № 5 о деревьях поиска нужно защитить уже в среду.</p>
+        <p>Первый экзамен — математический анализ, 12 января. Консультация пройдёт 10 января в той же аудитории.</p>
+      </div>
+      <figure class="fig">
+        <svg viewBox="0 0 600 150" role="img" aria-label="Рейтинг по физике за 16 недель: от 20 до 55 баллов, порог 60">
+          <line x1="0" y1="40" x2="600" y2="40" stroke="#c8102e" stroke-dasharray="6 6"/>
+          <text x="596" y="32" text-anchor="end" font-family="PT Sans Narrow" font-size="14" fill="#c8102e">порог допуска · 60</text>
+          <polyline fill="none" stroke="#1d1a16" stroke-width="3" points="0,140 75,128 150,118 225,104 300,96 375,80 450,74 525,62 600,56"/>
+          <circle cx="600" cy="56" r="5" fill="#1d1a16"/>
+        </svg>
+        <figcaption>Рис. 1. Рейтинг по физике по неделям семестра. Сейчас 55.</figcaption>
+      </figure>
+      <button class="btn">Открыть ДЗ № 3</button>
+    </article>
+
+    <aside>
+      <div class="box">
+        <p class="kick">Котировки</p>
+        <table class="quotes">
+          <tr><td>ТиСД</td><td>91</td><td class="up">▲ 6</td></tr>
+          <tr><td>Ин. язык</td><td>82</td><td class="up">▲ 1</td></tr>
+          <tr><td>Матанализ</td><td>78</td><td class="up">▲ 2</td></tr>
+          <tr><td>Электротехника</td><td>70</td><td>—</td></tr>
+          <tr><td>Дискретка</td><td>64</td><td class="dn">▼ 1</td></tr>
+          <tr><td>Физика</td><td>55</td><td class="dn">▼ 4</td></tr>
+        </table>
+      </div>
+      <p class="kick">Прогноз на сессию</p>
+      <div class="forecast">
+        <div><big>12.01</big><small>Матанализ</small></div>
+        <div><big>16.01</big><small>Физика</small></div>
+        <div><big>21.01</big><small>Дискретка</small></div>
+      </div>
+      <p class="kick" style="margin-top:24px">Объявления</p>
+      <div class="ads">
+        <div class="ad"><b>Справка готова</b>Справка об обучении ждёт в каб. 345 ГУК до 18:00.</div>
+        <div class="ad"><b>Библиотека</b>Демидович «Сборник задач» — вернуть до 30.12.</div>
+        <div class="ad"><b>Стипендия</b>Следующее начисление — 25 декабря.</div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="strip" aria-label="Новости университета">
+    <article><p class="kick red">Наука</p><h3>Зимняя школа робототехники</h3><p>Приём заявок до 20 декабря.</p></article>
+    <article><p class="kick">Кампус</p><h3>Новогодняя ёлка в ГУК</h3><p>26 декабря, большой зал, вход по студенческому.</p></article>
+    <article><p class="kick">Библиотека</p><h3>Режим работы на сессию</h3><p>Читальные залы открыты до 22:00.</p></article>
+    <article><p class="kick">Группа</p><h3>Собрание в среду</h3><p>После 4-й пары, ауд. 412. Куратор просит быть всех.</p></article>
+  </section>
+</div>
+</body>
+</html>

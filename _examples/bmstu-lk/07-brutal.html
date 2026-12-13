@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · Необрутализм — ЛК студента МГТУ</title>
+<!-- Направление: playful-product (gumroad — нео-брутализм, жёсткие тени, розовый). Плотность: средняя; контраст: максимальный;
+     температура: тёплая; шрифт: Dela Gothic One + Onest; углы: 0 / pill у меток; motion: кнопки «вдавливаются». -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-bg:#f4f4f0; --color-surface:#ffffff; --color-text:#000000; --color-text-muted:#3d3d3d; --color-border:#000;
+  --color-accent:#ff90e8; --color-warn:#ffc900;
+  --font-display:"Dela Gothic One",sans-serif; --font-text:"Onest",sans-serif;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;
+  --b:2px solid var(--color-border); --shadow:4px 4px 0 var(--color-border); --shadow-lg:8px 8px 0 var(--color-border);
+  --ease-out:cubic-bezier(.22,1,.36,1); --duration-fast:120ms;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-text);font-size:16px;line-height:1.45}
+header{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4) clamp(16px,3vw,40px);border-bottom:var(--b);background:var(--color-surface);flex-wrap:wrap}
+.logo{font-family:var(--font-display);font-size:20px;background:var(--color-text);color:var(--color-accent);padding:2px 10px}
+nav{display:flex;gap:var(--space-2);flex-wrap:wrap}
+nav a{color:inherit;text-decoration:none;font-weight:500;padding:6px 14px;border:2px solid transparent;border-radius:999px}
+nav a:hover{border-color:var(--color-border)}
+nav a[aria-current]{background:var(--color-text);color:#fff}
+.me{margin-left:auto;display:flex;align-items:center;gap:var(--space-2);font-weight:500}
+.ava{width:36px;height:36px;border:var(--b);border-radius:50%;background:var(--color-accent);display:grid;place-items:center;font-family:var(--font-display);font-size:14px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--color-text);outline-offset:3px}
+main{padding:var(--space-8) clamp(16px,3vw,40px) var(--space-12);max-width:1360px;margin:0 auto}
+.hello{display:grid;grid-template-columns:1fr auto;gap:var(--space-6);align-items:end;margin-bottom:var(--space-8)}
+h1{font-family:var(--font-display);font-weight:400;font-size:clamp(2.75rem,7.5vw,7rem);line-height:.95;letter-spacing:-.02em}
+h1 mark{background:var(--color-accent);padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.coin{width:150px;height:150px;border:var(--b);border-radius:50%;background:var(--color-warn);box-shadow:var(--shadow);display:grid;place-items:center;text-align:center;font-family:var(--font-display);font-size:13px;line-height:1.1;transform:rotate(10deg)}
+.coin b{display:block;font-size:44px;font-weight:400}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--space-6)}
+.card{background:var(--color-surface);border:var(--b);box-shadow:var(--shadow);padding:var(--space-6)}
+.card h2{font-family:var(--font-display);font-weight:400;font-size:24px;line-height:1.05;margin-bottom:var(--space-4);display:flex;justify-content:space-between;gap:var(--space-3);align-items:start}
+.pill{font-family:var(--font-text);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border:var(--b);border-radius:999px;padding:2px 10px;white-space:nowrap;background:var(--color-surface)}
+.c4{grid-column:span 4}.c2{grid-column:span 2}.c3{grid-column:span 3}
+.pink{background:var(--color-accent)}.yellow{background:var(--color-warn)}.black{background:var(--color-text);color:#fff}
+.black .pill{background:var(--color-accent);color:#000;border-color:var(--color-accent)}
+.sched{list-style:none;padding:0;display:grid;gap:var(--space-2)}
+.sched li{display:grid;grid-template-columns:70px 1fr auto;gap:var(--space-4);align-items:center;border:var(--b);padding:var(--space-3) var(--space-4);background:var(--color-surface)}
+.sched time{font-family:var(--font-display);font-size:18px}
+.sched small{display:block;color:var(--color-text-muted);font-size:14px}
+.sched li.now{background:var(--color-accent);box-shadow:var(--shadow);transform:translate(-2px,-2px)}
+.bars{display:grid;gap:var(--space-3)}
+.bars div{display:grid;grid-template-columns:120px 1fr 36px;gap:var(--space-3);align-items:center;font-weight:500}
+.bars i{display:block;height:22px;border:var(--b);background:var(--color-surface);position:relative}
+.bars i::after{content:"";position:absolute;inset:0;width:var(--v);background:var(--color-text)}
+.bars .risk i::after{background:var(--color-accent)}
+.bars b{font-family:var(--font-display);font-weight:400;text-align:right}
+.due{list-style:none;padding:0;display:grid;gap:var(--space-3)}
+.due li{display:flex;justify-content:space-between;gap:var(--space-3);border-bottom:2px dashed currentColor;padding-bottom:var(--space-2)}
+.due b{font-family:var(--font-display);font-weight:400;white-space:nowrap}
+.big{font-family:var(--font-display);font-size:64px;line-height:1}
+.btn{font:inherit;font-weight:700;background:var(--color-text);color:#fff;border:var(--b);padding:var(--space-3) var(--space-6);cursor:pointer;box-shadow:var(--shadow);transition:transform var(--duration-fast) var(--ease-out),box-shadow var(--duration-fast)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--color-border)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--color-border)}
+.btn.alt{background:var(--color-surface);color:#000}
+.btn.pink{background:var(--color-accent);color:#000}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.row{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-6)}
+.exams{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3)}
+.exams div{border:2px solid #fff;padding:var(--space-3)}
+.exams b{display:block;font-family:var(--font-display);font-weight:400;font-size:28px;color:var(--color-accent)}
+@media (max-width:1000px){.bento{grid-template-columns:repeat(2,1fr)}.c4,.c3{grid-column:1 / -1}.c2{grid-column:span 1}}
+@media (max-width:600px){.bento{grid-template-columns:1fr}.c2{grid-column:auto}.hello{grid-template-columns:1fr}.coin{width:120px;height:120px}.bars div{grid-template-columns:90px 1fr 32px}.exams{grid-template-columns:1fr}.sched li{grid-template-columns:56px 1fr}.sched li > span:last-child{grid-column:2}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">БАУМАНКА</span>
+  <nav aria-label="Разделы"><a href="#" aria-current="page">Главная</a><a href="#">Расписание</a><a href="#">Рейтинг</a><a href="#">Сессия</a><a href="#">Справки</a></nav>
+  <div class="me"><span>Алина · ИУ7-31Б</span><span class="ava" aria-hidden="true">АМ</span></div>
+</header>
+
+<main>
+  <section class="hello">
+    <h1>Привет, Алина.<br>Сегодня <mark>пять пар</mark><br>и одна лаба.</h1>
+    <div class="coin" aria-label="Средний рейтинг 73,3"><span><b>73</b>средний<br>рейтинг</span></div>
+  </section>
+
+  <div class="bento">
+    <section class="card c4">
+      <h2>Понедельник, 14.12 <span class="pill">знаменатель</span></h2>
+      <ul class="sched">
+        <li><time>08:30</time><span>Матанализ<small>лекция · Кузнецов А. В.</small></span><span>218л</span></li>
+        <li class="now"><time>10:15</time><span><b>Дискретная математика</b><small>сейчас · семинар · Белова Е. С.</small></span><span>502ю</span></li>
+        <li><time>12:00</time><span>Типы и структуры данных<small>лабораторная · Орлов П. Н.</small></span><span>306л</span></li>
+        <li><time>13:50</time><span>Физика<small>лекция · Гаврилов С. М.</small></span><span>501ю</span></li>
+        <li><time>15:40</time><span>Иностранный язык<small>практика · Миронова Т. И.</small></span><span>412</span></li>
+      </ul>
+    </section>
+
+    <section class="card c2 pink">
+      <h2>Горит</h2>
+      <ul class="due">
+        <li><span>ЛР № 5, ТиСД</span><b>16.12</b></li>
+        <li><span>РК-2, дискретка</span><b>17.12</b></li>
+        <li><span>ДЗ № 3, физика</span><b>18.12</b></li>
+      </ul>
+      <div class="row"><button class="btn">Сдать работу</button></div>
+    </section>
+
+    <section class="card c3">
+      <h2>Рейтинг <span class="pill">из 100</span></h2>
+      <div class="bars">
+        <div><span>ТиСД</span><i style="--v:91%"></i><b>91</b></div>
+        <div><span>Ин. язык</span><i style="--v:82%"></i><b>82</b></div>
+        <div><span>Матанализ</span><i style="--v:78%"></i><b>78</b></div>
+        <div><span>Электротех.</span><i style="--v:70%"></i><b>70</b></div>
+        <div><span>Дискретка</span><i style="--v:64%"></i><b>64</b></div>
+        <div class="risk"><span>Физика</span><i style="--v:55%"></i><b>55</b></div>
+      </div>
+    </section>
+
+    <section class="card c3 black">
+      <h2>Сессия через 29 дней <span class="pill">зима</span></h2>
+      <div class="exams">
+        <div><b>12.01</b>Матанализ<br>218л</div>
+        <div><b>16.01</b>Физика<br>501ю</div>
+        <div><b>21.01</b>Дискретка<br>502ю</div>
+      </div>
+      <div class="row"><button class="btn pink">В календарь</button><button class="btn alt" disabled>Пересдачи</button></div>
+    </section>
+
+    <section class="card c2 yellow">
+      <h2>Стипендия</h2>
+      <p class="big">4 100 ₽</p>
+      <p>Следующая выплата 25 декабря</p>
+    </section>
+    <section class="card c2">
+      <h2>Справка <span class="pill">готова</span></h2>
+      <p>Справка об обучении ждёт в каб. 345 ГУК до 18:00.</p>
+      <div class="row"><button class="btn alt">Заказать ещё</button></div>
+    </section>
+    <section class="card c2">
+      <h2>Библиотека</h2>
+      <p>Демидович, «Сборник задач по матанализу» — вернуть до 30.12.</p>
+      <div class="row"><button class="btn alt">Продлить</button></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 · Конструктивизм — ЛК студента МГТУ</title>
+<!-- Направление: experimental (instrument, whitney — поп-плакат) на основе русского конструктивизма: диагонали, круг, клин.
+     Плотность: средняя; контраст: резкий; температура: тёплая; шрифт: Oswald (сжатый капс) + Rubik Mono One (жест) + PT Serif; углы: 0; motion: статика. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=PT+Serif:ital@0;1&family=Rubik+Mono+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-bg:#efe5cf; --color-surface:#f7f0df; --color-text:#1a1714; --color-text-muted:#5c5246; --color-accent:#d7261e;
+  --font-display:"Oswald",sans-serif; --font-mono:"Rubik Mono One",sans-serif; --font-text:"PT Serif",serif;
+  --space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;
+  --duration-fast:150ms;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-text);font-size:17px;line-height:1.45;overflow-x:hidden}
+.caps{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.04em}
+header{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);padding:var(--space-4) clamp(16px,3vw,40px);background:var(--color-text);color:var(--color-bg);flex-wrap:wrap}
+header .logo{font-family:var(--font-mono);font-size:15px}
+nav{display:flex;gap:var(--space-6);flex-wrap:wrap}
+nav a{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.08em;color:inherit;text-decoration:none;font-size:15px;padding:2px 0;border-bottom:3px solid transparent;transition:border-color var(--duration-fast)}
+nav a:hover{border-color:var(--color-bg)}
+nav a[aria-current]{border-color:var(--color-accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--color-accent);outline-offset:3px}
+.poster{position:relative;min-height:720px;overflow:hidden;border-bottom:6px solid var(--color-text)}
+.circle{position:absolute;right:-8vw;top:-10vw;width:min(56vw,700px);aspect-ratio:1;border-radius:50%;background:var(--color-accent)}
+.wedge{position:absolute;left:-5vw;bottom:-90px;width:85vw;height:140px;background:var(--color-text);transform:rotate(-9deg);transform-origin:left}
+.wedge span{position:absolute;left:8vw;top:30px;font-family:var(--font-display);font-weight:700;font-size:clamp(1.6rem,3.5vw,3rem);color:var(--color-bg);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.bar{position:absolute;left:52%;top:0;bottom:0;width:18px;background:var(--color-text);transform:rotate(18deg)}
+.poster-in{position:relative;padding:var(--space-12) clamp(16px,3vw,40px);display:grid;grid-template-columns:1fr 1fr;gap:var(--space-8)}
+h1{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(4rem,11vw,10rem);line-height:.86;letter-spacing:-.01em}
+h1 .red{color:var(--color-accent)}
+.who{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.1em;font-size:15px;margin-bottom:var(--space-4)}
+.big-n{justify-self:end;align-self:center;color:var(--color-bg);text-align:right;position:relative}
+.big-n b{display:block;font-family:var(--font-mono);font-size:clamp(5rem,14vw,12rem);line-height:.85;font-weight:400}
+.big-n span{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.1em;font-size:20px}
+main{padding:var(--space-12) clamp(16px,3vw,40px) var(--space-16);display:grid;grid-template-columns:1.1fr 1fr;gap:var(--space-12)}
+h2{font-family:var(--font-display);text-transform:uppercase;font-weight:700;font-size:40px;line-height:1;margin-bottom:var(--space-6);display:flex;align-items:center;gap:var(--space-3)}
+h2::before{content:"";width:28px;height:28px;background:var(--color-accent);flex:none}
+h2.circ::before{border-radius:50%}
+h2.tri::before{clip-path:polygon(0 100%,50% 0,100% 100%)}
+.sched{list-style:none;padding:0;border-top:4px solid var(--color-text)}
+.sched li{display:grid;grid-template-columns:110px 1fr auto;gap:var(--space-4);padding:var(--space-3) 0;border-bottom:2px solid var(--color-text);align-items:baseline}
+.sched time{font-family:var(--font-display);font-weight:600;font-size:22px}
+.sched b{font-family:var(--font-display);text-transform:uppercase;font-weight:600;font-size:22px;letter-spacing:.02em;line-height:1.1}
+.sched small{display:block;font-style:italic;color:var(--color-text-muted)}
+.sched .room{font-family:var(--font-mono);font-size:14px}
+.sched li.now{background:var(--color-text);color:var(--color-bg);padding-left:var(--space-3);padding-right:var(--space-3);margin:0 calc(var(--space-3) * -1)}
+.sched li.now small{color:#cdbfa6}
+.sched li.now time{color:var(--color-accent)}
+.stack{display:grid;gap:6px}
+.stack div{display:grid;grid-template-columns:1fr auto;align-items:center;height:44px;background:var(--color-text);color:var(--color-bg);padding:0 var(--space-3);width:var(--v);min-width:220px;font-family:var(--font-display);text-transform:uppercase;letter-spacing:.04em;transform:skewX(-12deg);transform-origin:bottom left}
+.stack div > *{transform:skewX(12deg)}
+.stack b{font-family:var(--font-mono);font-weight:400;font-size:18px}
+.stack .risk{background:var(--color-accent)}
+.orders{margin-top:var(--space-12);display:grid;gap:var(--space-3)}
+.order{display:grid;grid-template-columns:auto 1fr;gap:var(--space-4);align-items:center;border:3px solid var(--color-text);padding:var(--space-3) var(--space-4);background:var(--color-surface)}
+.order b{font-family:var(--font-mono);font-size:22px;font-weight:400;color:var(--color-accent)}
+.order span{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.03em;font-size:18px;line-height:1.15}
+.btn{font-family:var(--font-display);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:17px;border:3px solid var(--color-text);background:var(--color-accent);color:var(--color-bg);padding:var(--space-3) var(--space-6);cursor:pointer;transition:background var(--duration-fast),color var(--duration-fast)}
+.btn:hover{background:var(--color-text)}
+.btn:active{transform:translate(2px,2px)}
+.btn.alt{background:transparent;color:var(--color-text)}
+.btn.alt:hover{background:var(--color-text);color:var(--color-bg)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-6)}
+footer{background:var(--color-accent);color:var(--color-bg);padding:var(--space-6) clamp(16px,3vw,40px);display:flex;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;font-family:var(--font-display);text-transform:uppercase;letter-spacing:.06em}
+@media (max-width:900px){.poster-in,main{grid-template-columns:1fr}.big-n{justify-self:start;color:var(--color-text)}.poster{min-height:auto;padding-bottom:160px}.bar{display:none}.circle{width:80vw;right:-30vw}}
+@media (max-width:560px){.sched li{grid-template-columns:70px 1fr}.sched .room{grid-column:2}.stack div{min-width:0;width:100%!important}.wedge span{font-size:1.3rem}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">МГТУ·БАУМАН</span>
+  <nav aria-label="Разделы"><a href="#" aria-current="page">Сегодня</a><a href="#">Расписание</a><a href="#">Рейтинг</a><a href="#">Сессия</a><a href="#">Справки</a></nav>
+  <span class="caps" style="font-size:14px">Морозова А. · ИУ7-31Б</span>
+</header>
+
+<section class="poster" aria-label="Сводка">
+  <div class="circle" aria-hidden="true"></div>
+  <div class="bar" aria-hidden="true"></div>
+  <div class="wedge" aria-hidden="true"><span>Сессия через 29 дней · зачётная неделя 21.12</span></div>
+  <div class="poster-in">
+    <div>
+      <p class="who">Понедельник · 14 декабря 2026 · знаменатель</p>
+      <h1>Вперёд<br>к <span class="red">сессии!</span></h1>
+    </div>
+    <div class="big-n"><b>73,3</b><span>средний рейтинг</span></div>
+  </div>
+</section>
+
+<main>
+  <section aria-labelledby="h-s">
+    <h2 id="h-s">План на день</h2>
+    <ol class="sched">
+      <li><time>08:30</time><span><b>Матанализ</b><small>лекция, Кузнецов А. В.</small></span><span class="room">218Л</span></li>
+      <li class="now"><time>10:15</time><span><b>Дискретная математика</b><small>семинар — идёт сейчас</small></span><span class="room">502Ю</span></li>
+      <li><time>12:00</time><span><b>Типы и структуры данных</b><small>лабораторная, Орлов П. Н.</small></span><span class="room">306Л</span></li>
+      <li><time>13:50</time><span><b>Физика</b><small>лекция, Гаврилов С. М.</small></span><span class="room">501Ю</span></li>
+      <li><time>15:40</time><span><b>Иностранный язык</b><small>практика, Миронова Т. И.</small></span><span class="room">412</span></li>
+    </ol>
+    <div class="orders">
+      <div class="order"><b>16.12</b><span>Защитить ЛР № 5 по ТиСД</span></div>
+      <div class="order"><b>17.12</b><span>Написать РК-2 по дискретной математике</span></div>
+      <div class="order"><b>18.12</b><span>Сдать ДЗ № 3 по физике</span></div>
+    </div>
+    <div class="row"><button class="btn">Сдать работу</button><button class="btn alt">Все задания</button></div>
+  </section>
+
+  <section aria-labelledby="h-r">
+    <h2 id="h-r" class="circ">Рейтинг</h2>
+    <div class="stack">
+      <div style="--v:91%"><span>ТиСД</span><b>91</b></div>
+      <div style="--v:82%"><span>Иностранный</span><b>82</b></div>
+      <div style="--v:78%"><span>Матанализ</span><b>78</b></div>
+      <div style="--v:70%"><span>Электротехника</span><b>70</b></div>
+      <div style="--v:64%"><span>Дискретка</span><b>64</b></div>
+      <div class="risk" style="--v:55%"><span>Физика</span><b>55</b></div>
+    </div>
+    <p style="margin-top:16px;font-style:italic">Физике не хватает пяти баллов до допуска. ДЗ № 3 их закроет.</p>
+
+    <h2 class="tri" style="margin-top:48px">Экзамены</h2>
+    <ol class="sched">
+      <li><time>12.01</time><span><b>Матанализ</b><small>09:00, консультация 10.01</small></span><span class="room">218Л</span></li>
+      <li><time>16.01</time><span><b>Физика</b><small>10:00</small></span><span class="room">501Ю</span></li>
+      <li><time>21.01</time><span><b>Дискретка</b><small>09:00</small></span><span class="room">502Ю</span></li>
+    </ol>
+    <div class="row"><button class="btn alt">В календарь</button><button class="btn alt" disabled>Пересдачи</button></div>
+  </section>
+</main>
+
+<footer><span>Справка готова — каб. 345</span><span>Стипендия 25.12</span><span>Собрание группы — среда</span></footer>
+</body>
+</html>

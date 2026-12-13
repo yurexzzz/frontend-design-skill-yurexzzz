@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Котировки — ЛК студента МГТУ</title>
+<!-- Направление: fintech-industrial, светлый вариант (quill.finance). Плотность: плотно; контраст: резкий; температура: тёплая;
+     шрифт: Unbounded (цифры) + JetBrains Mono; углы: 2px, пунктирные рамки; motion: бегущая строка, плывущий «дым». -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-bg:#fff6ef; --color-surface:#fffaf6; --color-text:#0d0b0c; --color-text-muted:#6d6b66; --color-border:#0d0b0c; --color-line:rgb(13 11 12 / .14); --color-accent:#ff5500;
+  --font-display:"Unbounded",sans-serif; --font-mono:"JetBrains Mono",monospace;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;
+  --radius:2px; --ease-out:cubic-bezier(.22,1,.36,1); --duration-fast:150ms;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-mono);font-size:14px;line-height:1.5;overflow-x:hidden}
+body::before{content:"";position:fixed;width:70vw;height:70vw;right:-20vw;top:-25vw;background:radial-gradient(closest-side,rgb(255 85 0 / .28),transparent);filter:blur(40px);animation:drift 18s ease-in-out infinite alternate;z-index:-1}
+@keyframes drift{to{transform:translate(-12vw,10vw) scale(1.15)}}
+.up{color:#1a7f37}.dn{color:var(--color-accent)}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted)}
+.ticker{background:var(--color-text);color:var(--color-bg);overflow:hidden;white-space:nowrap;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.ticker div{display:inline-block;padding:6px 0;animation:run 40s linear infinite}
+.ticker span{margin-right:var(--space-8)}
+.ticker .dn{color:#ff8a4d}.ticker .up{color:#7be495}
+@keyframes run{to{transform:translateX(-50%)}}
+header{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) clamp(16px,3vw,40px);border-bottom:1px solid var(--color-line);flex-wrap:wrap}
+.logo{font-family:var(--font-display);font-weight:800;font-size:15px;letter-spacing:-.02em}
+.logo i{color:var(--color-accent);font-style:normal}
+header nav{display:flex;gap:var(--space-6);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+header nav a{color:var(--color-text-muted);text-decoration:none;transition:color var(--duration-fast)}
+header nav a:hover,header nav a[aria-current]{color:var(--color-text)}
+header nav a[aria-current]::before{content:"● ";color:var(--color-accent)}
+header .me{margin-left:auto;font-size:12px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+main{padding:0 clamp(16px,3vw,40px) var(--space-16)}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:var(--space-8);padding:var(--space-12) 0 var(--space-8);align-items:end}
+.hero h1{font-family:var(--font-display);font-weight:800;font-size:clamp(5rem,16vw,15rem);line-height:.82;letter-spacing:-.06em}
+.hero h1 small{font-size:.32em;letter-spacing:-.03em;color:var(--color-text-muted);font-weight:400}
+.hero .side{display:grid;gap:var(--space-4);padding-bottom:var(--space-3)}
+.hero .side p{font-family:var(--font-display);font-size:clamp(1.1rem,1.7vw,1.5rem);line-height:1.25;letter-spacing:-.02em}
+.kpis{display:flex;gap:var(--space-6);flex-wrap:wrap}
+.kpis b{display:block;font-family:var(--font-display);font-size:22px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-4)}
+.panel{border:1px dashed var(--color-border);border-radius:var(--radius);padding:var(--space-4);background:rgb(255 250 246 / .7);backdrop-filter:blur(6px)}
+.panel h2{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between;margin-bottom:var(--space-4)}
+.span2{grid-column:span 2}.span4{grid-column:1 / -1}
+.next b{display:block;font-family:var(--font-display);font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.next .bar{height:6px;background:var(--color-line);margin:var(--space-3) 0}
+.next .bar i{display:block;height:100%;width:45%;background:var(--color-accent)}
+.quotes{width:100%;border-collapse:collapse}
+.quotes th{font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted);text-align:left;padding:0 0 var(--space-2)}
+.quotes td{padding:var(--space-2) 0;border-top:1px solid var(--color-line);vertical-align:middle}
+.quotes td.num{font-family:var(--font-display);font-weight:600;font-size:18px}
+.quotes svg{width:120px;height:28px;display:block}
+.quotes tr:hover td{background:rgb(255 85 0 / .05)}
+.list{list-style:none;padding:0}
+.list li{display:flex;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) 0;border-top:1px solid var(--color-line)}
+.list li:first-child{border-top:0}
+.chip{font-size:11px;text-transform:uppercase;letter-spacing:.06em;border:1px dashed currentColor;padding:1px 6px;border-radius:var(--radius);white-space:nowrap}
+.big{font-family:var(--font-display);font-size:34px;font-weight:600;letter-spacing:-.04em}
+.btn{font:inherit;font-size:12px;text-transform:uppercase;letter-spacing:.08em;border:1px dashed var(--color-border);border-radius:var(--radius);background:transparent;padding:var(--space-2) var(--space-4);cursor:pointer;transition:background var(--duration-fast),color var(--duration-fast)}
+.btn:hover{background:var(--color-text);color:var(--color-bg)}
+.btn.primary{background:var(--color-accent);border:1px solid var(--color-accent);color:#fff}
+.btn.primary:hover{background:var(--color-text);border-color:var(--color-text)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.35;cursor:not-allowed;background:transparent;color:inherit}
+.row{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-4)}
+.timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:var(--space-2)}
+.timeline div{border-top:3px solid var(--color-text);padding-top:var(--space-2);font-size:12px}
+.timeline div.done{border-color:var(--color-line);color:var(--color-text-muted)}
+.timeline div.cur{border-color:var(--color-accent)}
+@media (max-width:1000px){.grid{grid-template-columns:1fr 1fr}.hero{grid-template-columns:1fr}}
+@media (max-width:600px){.grid{grid-template-columns:1fr}.span2{grid-column:auto}header nav{order:3;width:100%;overflow-x:auto}.quotes svg{width:70px}.timeline{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="ticker" aria-label="Изменения рейтинга"><div>
+  <span>МАТАН 78 <b class="up">▲2</b></span><span>ФИЗИКА 55 <b class="dn">▼4</b></span><span>ТИСД 91 <b class="up">▲6</b></span><span>ДИСКРЕТКА 64 <b class="dn">▼1</b></span><span>ИН. ЯЗ 82 <b class="up">▲1</b></span><span>ЭЛЕКТРОТЕХ 70 —</span><span>СТИПЕНДИЯ 25.12</span><span>СЕССИЯ Т−29 ДН.</span>
+  <span>МАТАН 78 <b class="up">▲2</b></span><span>ФИЗИКА 55 <b class="dn">▼4</b></span><span>ТИСД 91 <b class="up">▲6</b></span><span>ДИСКРЕТКА 64 <b class="dn">▼1</b></span><span>ИН. ЯЗ 82 <b class="up">▲1</b></span><span>ЭЛЕКТРОТЕХ 70 —</span><span>СТИПЕНДИЯ 25.12</span><span>СЕССИЯ Т−29 ДН.</span>
+</div></div>
+
+<header>
+  <span class="logo">BMSTU<i>/</i>ЛК</span>
+  <nav aria-label="Разделы"><a href="#" aria-current="page">Обзор</a><a href="#">Расписание</a><a href="#">Рейтинг</a><a href="#">Сессия</a><a href="#">Документы</a></nav>
+  <span class="me">МОРОЗОВА А. · ИУ7-31Б</span>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <p class="label">Средний рейтинг · семестр 3 · неделя 16/17</p>
+      <h1>73,3<small> / 100</small></h1>
+    </div>
+    <div class="side">
+      <p>Плюс 1,4 за неделю. Пять предметов в допуске, физика на 5 баллов ниже порога.</p>
+      <div class="kpis">
+        <div><span class="label">Допуск</span><b>5 / 6</b></div>
+        <div><span class="label">Дедлайны</span><b>3</b></div>
+        <div><span class="label">До сессии</span><b class="dn">29 дн.</b></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="panel next">
+      <h2>Сейчас <span class="dn">● live</span></h2>
+      <b>10:15</b>
+      <p>Дискретная математика, семинар</p>
+      <div class="bar"><i></i></div>
+      <p class="label">502ю · осталось 52 мин</p>
+    </section>
+
+    <section class="panel">
+      <h2>Дальше</h2>
+      <ul class="list">
+        <li><span>12:00 ТиСД · лаб.</span><span>306л</span></li>
+        <li><span>13:50 Физика</span><span>501ю</span></li>
+        <li><span>15:40 Ин. язык</span><span>412</span></li>
+      </ul>
+    </section>
+
+    <section class="panel span2">
+      <h2>Дедлайны <span>3 открытых</span></h2>
+      <ul class="list">
+        <li><span>ЛР № 5 «Деревья поиска» · ТиСД</span><span class="chip dn">T−2 дн.</span></li>
+        <li><span>РК-2 · дискретная математика</span><span class="chip dn">T−3 дн.</span></li>
+        <li><span>ДЗ № 3 «Колебания» · физика</span><span class="chip">T−4 дн.</span></li>
+      </ul>
+      <div class="row"><button class="btn primary">Загрузить отчёт</button><button class="btn">Все задания</button></div>
+    </section>
+
+    <section class="panel span2">
+      <h2>Предметы <span>балл / тренд 16 нед.</span></h2>
+      <table class="quotes">
+        <thead><tr><th>Дисциплина</th><th>Балл</th><th>Δ нед.</th><th>Тренд</th></tr></thead>
+        <tbody>
+          <tr><td>Типы и структуры данных</td><td class="num">91</td><td class="up">+6</td><td><svg viewBox="0 0 120 28" aria-hidden="true"><polyline fill="none" stroke="#1a7f37" stroke-width="2" points="0,24 20,22 40,18 60,16 80,12 100,8 120,3"/></svg></td></tr>
+          <tr><td>Иностранный язык</td><td class="num">82</td><td class="up">+1</td><td><svg viewBox="0 0 120 28" aria-hidden="true"><polyline fill="none" stroke="#1a7f37" stroke-width="2" points="0,14 20,12 40,13 60,10 80,9 100,8 120,7"/></svg></td></tr>
+          <tr><td>Математический анализ</td><td class="num">78</td><td class="up">+2</td><td><svg viewBox="0 0 120 28" aria-hidden="true"><polyline fill="none" stroke="#1a7f37" stroke-width="2" points="0,20 20,18 40,19 60,14 80,13 100,11 120,9"/></svg></td></tr>
+          <tr><td>Электротехника</td><td class="num">70</td><td>0</td><td><svg viewBox="0 0 120 28" aria-hidden="true"><polyline fill="none" stroke="#6d6b66" stroke-width="2" points="0,16 20,14 40,15 60,13 80,14 100,13 120,13"/></svg></td></tr>
+          <tr><td>Дискретная математика</td><td class="num">64</td><td class="dn">−1</td><td><svg viewBox="0 0 120 28" aria-hidden="true"><polyline fill="none" stroke="#ff5500" stroke-width="2" points="0,18 20,15 40,14 60,12 80,13 100,14 120,15"/></svg></td></tr>
+          <tr><td>Физика</td><td class="num dn">55</td><td class="dn">−4</td><td><svg viewBox="0 0 120 28" aria-hidden="true"><polyline fill="none" stroke="#ff5500" stroke-width="2" points="0,22 20,18 40,15 60,12 80,10 100,14 120,18"/></svg></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Стипендия</h2>
+      <p class="big">4 100 ₽</p>
+      <p class="label">Академическая · след. 25.12</p>
+    </section>
+
+    <section class="panel">
+      <h2>Справки</h2>
+      <p>Справка об обучении</p>
+      <p class="label" style="margin:4px 0 12px">Готова · каб. 345 ГУК</p>
+      <button class="btn">Заказать новую</button>
+    </section>
+
+    <section class="panel span4">
+      <h2>Сессия · зима 2026/27 <span>T−29 дн.</span></h2>
+      <div class="timeline">
+        <div class="done">01.09<br>Начало семестра</div>
+        <div class="done">26.10<br>РК-1</div>
+        <div class="cur">17.12<br>РК-2</div>
+        <div>21.12<br>Зачётная неделя</div>
+        <div>12.01<br>Матанализ</div>
+        <div>16.01 / 21.01<br>Физика · Дискретка</div>
+      </div>
+      <div class="row"><button class="btn">Экспорт .ics</button><button class="btn" disabled>Пересдачи (нет)</button></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

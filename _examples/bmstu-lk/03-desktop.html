@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Рабочий стол — ЛК студента МГТУ</title>
+<!-- Направление: playful-product (posthog, poolsuite, motherlondon: сайт как рабочий стол).
+     Плотность: средняя; контраст: резкий; температура: тёплая; шрифт: Pixelify Sans + Golos Text + JetBrains Mono; углы: 0–4px; motion: окна перетаскиваются. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-bg:#d9d3c2; --color-surface:#fffdf7; --color-text:#1c1a17; --color-text-muted:#6a655a; --color-border:#1c1a17;
+  --color-accent:#ff5a36; --color-note:#ffe873; --color-sel:#3048ff;
+  --font-pixel:"Pixelify Sans",sans-serif; --font-text:"Golos Text",sans-serif; --font-mono:"JetBrains Mono",monospace;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;
+  --shadow-hard:3px 3px 0 var(--color-border);
+  --ease-out:cubic-bezier(.22,1,.36,1); --duration-fast:120ms;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--font-text);font-size:15px;line-height:1.45;color:var(--color-text);background:var(--color-bg);
+  background-image:radial-gradient(rgb(28 26 23 / .16) 1px,transparent 1.2px);background-size:6px 6px;overflow-x:hidden}
+.menubar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:var(--space-6);height:32px;padding:0 var(--space-4);background:var(--color-surface);border-bottom:2px solid var(--color-border);font-size:14px}
+.menubar .logo{font-family:var(--font-pixel);font-weight:700;font-size:16px}
+.menubar button{font:inherit;background:none;border:0;padding:2px 6px;cursor:pointer;color:inherit}
+.menubar button:hover{background:var(--color-text);color:var(--color-surface)}
+.menubar .right{margin-left:auto;font-family:var(--font-mono);font-size:13px;display:flex;gap:var(--space-4)}
+button:focus-visible,.icon:focus-visible,a:focus-visible{outline:2px dashed var(--color-sel);outline-offset:2px}
+.desk{position:relative;min-height:calc(100vh - 32px);padding:var(--space-6)}
+.icons{position:absolute;right:var(--space-6);top:var(--space-6);display:grid;gap:var(--space-4);z-index:1}
+.icon{display:grid;justify-items:center;gap:4px;width:84px;text-decoration:none;color:inherit;font-size:13px;text-align:center;padding:4px;border:1px solid transparent}
+.icon:hover span{background:var(--color-sel);color:#fff}
+.icon svg{width:44px;height:44px}
+.win{position:absolute;background:var(--color-surface);border:2px solid var(--color-border);box-shadow:var(--shadow-hard);min-width:260px;z-index:2}
+.win.top{z-index:10}
+.bar{display:flex;align-items:center;gap:var(--space-2);height:28px;padding:0 var(--space-2);border-bottom:2px solid var(--color-border);cursor:grab;user-select:none;
+  background:repeating-linear-gradient(0deg,var(--color-surface) 0 2px,var(--color-border) 2px 3px);background-clip:content-box}
+.bar:active{cursor:grabbing}
+.bar h2{font-family:var(--font-pixel);font-weight:700;font-size:15px;background:var(--color-surface);padding:0 var(--space-2);margin:0 auto}
+.bar .x{width:16px;height:16px;border:2px solid var(--color-border);background:var(--color-surface);cursor:pointer;padding:0}
+.bar .x:hover{background:var(--color-accent)}
+.body{padding:var(--space-4)}
+/* расписание */
+.sched{list-style:none;padding:0;font-size:14px}
+.sched li{display:grid;grid-template-columns:52px 1fr auto;gap:var(--space-3);padding:6px 0;border-bottom:1px dashed rgb(28 26 23 / .3)}
+.sched time,.sched .room{font-family:var(--font-mono);font-size:12px;padding-top:2px}
+.sched li.now{background:var(--color-sel);color:#fff;margin:0 -8px;padding:6px 8px;border-bottom-color:transparent}
+.sched small{display:block;opacity:.7}
+/* рейтинг */
+.sheet{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:12px}
+.sheet th,.sheet td{border:1px solid rgb(28 26 23 / .35);padding:4px 6px;text-align:left}
+.sheet th{background:#ece7da;font-weight:600}
+.sheet td.num{text-align:right}
+.sheet .bar-c{width:100px}
+.sheet .bar-c i{display:block;height:10px;background:var(--color-text);width:var(--v)}
+.sheet tr.risk td{color:var(--color-accent);font-weight:600}
+.sheet tr.risk .bar-c i{background:var(--color-accent)}
+/* заметка */
+.note{background:var(--color-note)}
+.note .bar{background:repeating-linear-gradient(0deg,var(--color-note) 0 2px,var(--color-border) 2px 3px);background-clip:content-box}
+.note .bar h2{background:var(--color-note)}
+.note ul{list-style:none;padding:0;display:grid;gap:var(--space-2)}
+.note label{display:flex;gap:var(--space-2);align-items:flex-start;cursor:pointer}
+.note input{appearance:none;width:16px;height:16px;border:2px solid var(--color-border);background:#fff;flex:none;margin-top:2px;cursor:pointer}
+.note input:checked{background:var(--color-text);box-shadow:inset 0 0 0 2px #fff}
+.note input:checked + span{text-decoration:line-through;opacity:.55}
+.note b{font-family:var(--font-mono);font-size:12px;font-weight:600}
+/* диалог */
+.dialog .body{display:grid;grid-template-columns:44px 1fr;gap:var(--space-3)}
+.dialog .who{font-weight:700}
+.dialog .btns{grid-column:2;display:flex;gap:var(--space-2);justify-content:flex-end;margin-top:var(--space-3)}
+.btn{font:inherit;font-weight:500;font-size:14px;background:var(--color-surface);border:2px solid var(--color-border);box-shadow:2px 2px 0 var(--color-border);padding:4px 14px;cursor:pointer;transition:transform var(--duration-fast) var(--ease-out),box-shadow var(--duration-fast)}
+.btn:hover{background:#ece7da}
+.btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--color-border)}
+.btn.primary{border-width:3px;outline:2px solid var(--color-border);outline-offset:1px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+/* сессия */
+.count{font-family:var(--font-pixel);font-size:64px;line-height:1;font-weight:700}
+.count small{font-size:18px}
+.progress{height:16px;border:2px solid var(--color-border);margin:var(--space-3) 0;background:#fff;
+  background-image:repeating-linear-gradient(90deg,var(--color-text) 0 8px,transparent 8px 10px);background-size:calc(var(--p) ) 100%;background-repeat:no-repeat}
+.exams{font-family:var(--font-mono);font-size:12px;list-style:none;padding:0}
+.dock{position:fixed;left:50%;bottom:var(--space-4);transform:translateX(-50%);display:flex;gap:var(--space-2);background:var(--color-surface);border:2px solid var(--color-border);box-shadow:var(--shadow-hard);padding:6px;z-index:40}
+.dock button{font:inherit;font-size:13px;border:2px solid transparent;background:none;padding:4px 10px;cursor:pointer}
+.dock button:hover{border-color:var(--color-border)}
+.dock button[aria-pressed=true]{background:var(--color-text);color:var(--color-surface)}
+@media (max-width:900px){
+  .desk{display:grid;gap:var(--space-4);padding-bottom:96px}
+  .win{position:static;width:auto!important}
+  .icons{position:static;grid-template-columns:repeat(5,1fr);order:9}
+  .bar{cursor:default}
+  .menubar .hide-m{display:none}
+}
+@media (max-width:560px){.icons{grid-template-columns:repeat(3,1fr)}.dock{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="menubar">
+  <span class="logo">◼ Бауманка OS</span>
+  <button class="hide-m">Файл</button><button class="hide-m">Правка</button><button>Сессия</button><button class="hide-m">Справка</button>
+  <div class="right"><span class="hide-m">ИУ7-31Б · А. Морозова</span><span id="clock">Пн 10:23</span></div>
+</header>
+
+<main class="desk" id="desk">
+  <nav class="icons" aria-label="Приложения">
+    <a class="icon" href="#"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fffdf7" stroke="#1c1a17" d="M2.5 2.5h9l2 2v9h-11z"/><path fill="#1c1a17" d="M4 6h8v1H4zM4 8h8v1H4zM4 10h5v1H4z"/></svg><span>Зачётка</span></a>
+    <a class="icon" href="#"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ff5a36" stroke="#1c1a17" d="M2.5 3.5h3v10h-3z"/><path fill="#ffe873" stroke="#1c1a17" d="M5.5 2.5h3v11h-3z"/><path fill="#3048ff" stroke="#1c1a17" d="M8.5 4.5l3-1 2.5 9.5-3 1z"/></svg><span>Библиотека</span></a>
+    <a class="icon" href="#"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffe873" stroke="#1c1a17" d="M1.5 4.5h5l1 1h7v8h-13z"/></svg><span>Справки</span></a>
+    <a class="icon" href="#"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fffdf7" stroke="#1c1a17" d="M2.5 7.5l5.5-5 5.5 5v6h-11z"/><path fill="#3048ff" d="M7 10h2v3.5H7z"/></svg><span>Общежитие</span></a>
+    <a class="icon" href="#"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fffdf7" stroke="#1c1a17" d="M3.5 4.5h9l-1 9h-7z"/><path fill="#1c1a17" d="M2 3h12v1H2zM6 2h4v1H6z"/></svg><span>Корзина</span></a>
+  </nav>
+
+  <section class="win top" data-w style="left:24px;top:24px;width:420px" aria-labelledby="w1">
+    <div class="bar"><button class="x" aria-label="Закрыть"></button><h2 id="w1">расписание_пн.txt</h2></div>
+    <div class="body">
+      <p style="font-family:var(--font-mono);font-size:12px;margin-bottom:8px">14.12 · 16 неделя · знаменатель</p>
+      <ul class="sched">
+        <li><time>08:30</time><span>Матанализ<small>лекция · Кузнецов А. В.</small></span><span class="room">218л</span></li>
+        <li class="now"><time>10:15</time><span>Дискретная математика<small>сейчас · семинар · Белова Е. С.</small></span><span class="room">502ю</span></li>
+        <li><time>12:00</time><span>Типы и структуры данных<small>лаба · Орлов П. Н.</small></span><span class="room">306л</span></li>
+        <li><time>13:50</time><span>Физика<small>лекция · Гаврилов С. М.</small></span><span class="room">501ю</span></li>
+        <li><time>15:40</time><span>Иностранный язык<small>практика · Миронова Т. И.</small></span><span class="room">412</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="win" data-w style="left:470px;top:60px;width:400px" aria-labelledby="w2">
+    <div class="bar"><button class="x" aria-label="Закрыть"></button><h2 id="w2">рейтинг.xls</h2></div>
+    <div class="body">
+      <table class="sheet">
+        <thead><tr><th>Предмет</th><th>Балл</th><th>График</th></tr></thead>
+        <tbody>
+          <tr><td>ТиСД</td><td class="num">91</td><td class="bar-c"><i style="--v:91%"></i></td></tr>
+          <tr><td>Ин. язык</td><td class="num">82</td><td class="bar-c"><i style="--v:82%"></i></td></tr>
+          <tr><td>Матанализ</td><td class="num">78</td><td class="bar-c"><i style="--v:78%"></i></td></tr>
+          <tr><td>Электротехника</td><td class="num">70</td><td class="bar-c"><i style="--v:70%"></i></td></tr>
+          <tr><td>Дискретка</td><td class="num">64</td><td class="bar-c"><i style="--v:64%"></i></td></tr>
+          <tr class="risk"><td>Физика ⚠</td><td class="num">55</td><td class="bar-c"><i style="--v:55%"></i></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="win note" data-w style="left:60px;top:400px;width:300px" aria-labelledby="w3">
+    <div class="bar"><button class="x" aria-label="Закрыть"></button><h2 id="w3">не забыть!!</h2></div>
+    <div class="body">
+      <ul>
+        <li><label><input type="checkbox"><span>Защитить ЛР № 5 по ТиСД <b>16.12</b></span></label></li>
+        <li><label><input type="checkbox"><span>РК-2 по дискретке <b>17.12</b></span></label></li>
+        <li><label><input type="checkbox"><span>ДЗ № 3 по физике <b>18.12</b></span></label></li>
+        <li><label><input type="checkbox" checked><span>Заказать справку об обучении</span></label></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="win dialog" data-w style="left:400px;top:380px;width:380px" aria-labelledby="w4">
+    <div class="bar"><button class="x" aria-label="Закрыть"></button><h2 id="w4">Сообщение</h2></div>
+    <div class="body">
+      <svg viewBox="0 0 16 16" width="44" height="44" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffe873" stroke="#1c1a17" d="M8 1.5l6.5 12h-13z"/><path fill="#1c1a17" d="M7.5 6h1v4h-1zM7.5 11h1v1h-1z"/></svg>
+      <div><p class="who">Куратор группы</p><p>Собрание группы в среду после 4-й пары, ауд. 412. Обсуждаем расписание зачётной недели.</p></div>
+      <div class="btns"><button class="btn">Позже</button><button class="btn primary">Прочитано</button></div>
+    </div>
+  </section>
+
+  <section class="win" data-w style="left:900px;top:300px;width:300px" aria-labelledby="w5">
+    <div class="bar"><button class="x" aria-label="Закрыть"></button><h2 id="w5">сессия.exe</h2></div>
+    <div class="body">
+      <p class="count">29 <small>дней до сессии</small></p>
+      <div class="progress" style="--p:84%" role="progressbar" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100" aria-label="Семестр пройден на 84%"></div>
+      <ul class="exams"><li>12.01 матанализ ........ 218л</li><li>16.01 физика .......... 501ю</li><li>21.01 дискретка ....... 502ю</li></ul>
+    </div>
+  </section>
+</main>
+
+<nav class="dock" aria-label="Открытые окна">
+  <button aria-pressed="true">Расписание</button><button aria-pressed="true">Рейтинг</button><button aria-pressed="true">Заметки</button><button aria-pressed="false">Почта</button><button disabled aria-pressed="false" class="btn" style="box-shadow:none;border:0">Пересдачи</button>
+</nav>
+
+<script>
+// перетаскивание окон на десктопе
+const mq = matchMedia('(min-width: 901px)');
+let z = 10;
+document.querySelectorAll('[data-w]').forEach(w => {
+  const bar = w.querySelector('.bar');
+  w.addEventListener('pointerdown', () => { w.style.zIndex = ++z; });
+  bar.addEventListener('pointerdown', e => {
+    if (!mq.matches || e.target.closest('button')) return;
+    const sx = e.clientX - w.offsetLeft, sy = e.clientY - w.offsetTop;
+    const move = ev => { w.style.left = Math.max(0, ev.clientX - sx) + 'px'; w.style.top = Math.max(0, ev.clientY - sy) + 'px'; };
+    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); };
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+  });
+  w.querySelector('.x').addEventListener('click', () => w.hidden = true);
+});
+</script>
+</body>
+</html>

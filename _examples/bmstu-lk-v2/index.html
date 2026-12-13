@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кабинет МГТУ — набор v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:"Onest",system-ui,sans-serif;background:#f4f1ea;color:#1c1b18;padding:40px clamp(16px,4vw,48px)}
+h1{font-size:clamp(1.8rem,3.5vw,2.8rem);letter-spacing:-.03em;margin-bottom:8px}
+p.lead{color:#6b675d;max-width:70ch;margin-bottom:32px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:28px}
+a.card{display:block;color:inherit;text-decoration:none;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 0 #e3ded2,0 10px 30px -18px rgb(0 0 0 / .3);transition:transform .2s}
+a.card:hover{transform:translateY(-3px)}
+a.card:focus-visible{outline:3px solid #3d6bf2;outline-offset:3px}
+.frame{aspect-ratio:16/10;overflow:hidden;position:relative;background:#eee;border-bottom:1px solid #eee}
+.frame iframe{width:1440px;height:900px;border:0;transform-origin:0 0;pointer-events:none;position:absolute;top:0;left:0}
+.meta{padding:16px 18px}
+.meta b{font-size:17px}
+.meta p{color:#6b675d;font-size:14px;margin-top:4px;line-height:1.45}
+@media (max-width:500px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>Личный кабинет МГТУ · набор 2</h1>
+<p class="lead">Рабочие экраны, а не концепты. Разделы как на вашем портале: маршрут дня, расписание с числителем и знаменателем, кампус, бронь, заявки, помощник. Данные общие (data.js), всё кликается.</p>
+<div class="grid">
+  <a class="card" href="01-glass.html"><div class="frame"><iframe src="01-glass.html" title="Liquid Glass" loading="lazy" tabindex="-1"></iframe></div><div class="meta"><b>01 · Liquid Glass</b><p>Светлое жидкое стекло в духе iOS 26: плавающий таб-бар с линзой, кольцо до конца пары, бронь в один клик.</p></div></a>
+  <a class="card" href="02-night-glass.html"><div class="frame"><iframe src="02-night-glass.html" title="Ночное стекло" loading="lazy" tabindex="-1"></iframe></div><div class="meta"><b>02 · Ночное стекло</b><p>Развитие вашего портала: рейл как в Arc, таймлайн дня с красной линией «сейчас», переходы с заторами, помощник по Ctrl K.</p></div></a>
+  <a class="card" href="03-brutal-app.html"><div class="frame"><iframe src="03-brutal-app.html" title="Брутал" loading="lazy" tabindex="-1"></iframe></div><div class="meta"><b>03 · Брутал-приложение</b><p>Развитие понравившегося брутализма: таймер пары, канбан дедлайнов с перетаскиванием (и стрелками), баллы с линией допуска.</p></div></a>
+  <a class="card" href="04-desktop.html"><div class="frame"><iframe src="04-desktop.html" title="Бауманка OS" loading="lazy" tabindex="-1"></iframe></div><div class="meta"><b>04 · Бауманка OS</b><p>Развитие рабочего стола без пиксельного шрифта: окна двигаются и разворачиваются, док, виджеты, Spotlight по Ctrl K.</p></div></a>
+  <a class="card" href="05-calendar.html"><div class="frame"><iframe src="05-calendar.html" title="Календарь" loading="lazy" tabindex="-1"></iframe></div><div class="meta"><b>05 · Календарь</b><p>Как Notion Calendar: сетка времени, фильтр по типам пар, личное событие выделением мыши или фразой «Чт 15:55 …», проверка накладок.</p></div></a>
+</div>
+<script>
+const fit = () => document.querySelectorAll('.frame').forEach(f => f.querySelector('iframe').style.transform = `scale(${f.clientWidth / 1440})`);
+addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

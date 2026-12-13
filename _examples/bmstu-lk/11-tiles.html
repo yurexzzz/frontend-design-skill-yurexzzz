@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 · Плитки — ЛК студента МГТУ</title>
+<!-- Направление: playful-product (tinybop — мозаика цветных плиток-иллюстраций; lottiefiles — фигуры-персонажи).
+     Плотность: средняя; контраст: средний; температура: тёплая; шрифт: Unbounded + Golos Text; углы: 28px; motion: плитки наклоняются при hover. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-bg:#fff7ec; --color-text:#1f1a17; --color-text-muted:#6a5f55;
+  --t-orange:#ff7a3d; --t-blue:#4f6bff; --t-green:#2fb67a; --t-yellow:#ffcf3d; --t-pink:#ff8fb8; --t-lilac:#b9a6ff; --t-teal:#29b7c7; --t-cream:#ffe9cf;
+  --font-display:"Unbounded",sans-serif; --font-text:"Golos Text",sans-serif;
+  --space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;
+  --radius:28px; --ease-out:cubic-bezier(.22,1,.36,1); --duration-base:300ms;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-text);font-size:16px;line-height:1.45}
+header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:var(--space-6) clamp(16px,3vw,40px);flex-wrap:wrap}
+.logo{font-family:var(--font-display);font-weight:900;font-size:18px;letter-spacing:-.02em}
+.logo span{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--t-orange);margin-right:6px;vertical-align:-1px}
+nav{display:flex;gap:var(--space-2);flex-wrap:wrap}
+nav a{font-weight:500;color:inherit;text-decoration:none;padding:8px 16px;border-radius:999px;transition:background var(--duration-base)}
+nav a:hover{background:var(--t-cream)}
+nav a[aria-current]{background:var(--color-text);color:var(--color-bg)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--t-blue);outline-offset:3px}
+.hello{padding:var(--space-6) clamp(16px,3vw,40px) var(--space-8)}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(2.2rem,5.4vw,4.8rem);line-height:1;letter-spacing:-.04em;max-width:18ch}
+h1 .pill{display:inline-block;background:var(--t-yellow);border-radius:999px;padding:0 .3em;transform:rotate(-2deg)}
+.hello p{margin-top:var(--space-3);color:var(--color-text-muted);font-size:18px}
+.mosaic{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:var(--space-4);padding:0 clamp(16px,3vw,40px) var(--space-12)}
+.tile{position:relative;border-radius:var(--radius);padding:var(--space-6);overflow:hidden;color:var(--color-text);text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;transition:transform var(--duration-base) var(--ease-out)}
+a.tile:hover{transform:rotate(-1.5deg) translateY(-4px)}
+a.tile:active{transform:scale(.98)}
+.tile h2{font-family:var(--font-display);font-weight:700;font-size:22px;letter-spacing:-.03em;line-height:1.05;position:relative;z-index:1}
+.tile .k{font-size:14px;font-weight:500;position:relative;z-index:1}
+.tile svg.art{position:absolute;right:-10px;bottom:-10px;width:55%;max-width:220px;height:auto}
+.w2{grid-column:span 2}.h2{grid-row:span 2}
+.orange{background:var(--t-orange)}.blue{background:var(--t-blue);color:#fff}.green{background:var(--t-green)}.yellow{background:var(--t-yellow)}
+.pink{background:var(--t-pink)}.lilac{background:var(--t-lilac)}.teal{background:var(--t-teal)}.cream{background:var(--t-cream)}
+.blue h2,.blue .k{color:#fff}
+.sched{list-style:none;padding:0;display:grid;gap:6px;margin-top:var(--space-4);position:relative;z-index:1;max-width:70%}
+.sched li{display:grid;grid-template-columns:56px 1fr auto;gap:var(--space-3);background:rgb(255 255 255 / .16);border-radius:14px;padding:8px 12px;font-size:15px}
+.sched li.now{background:#fff;color:var(--color-text)}
+.sched time{font-family:var(--font-display);font-size:13px;font-weight:500;padding-top:2px}
+.big{font-family:var(--font-display);font-weight:900;font-size:clamp(3.2rem,6vw,5.2rem);line-height:.9;letter-spacing:-.05em;position:relative;z-index:1}
+.grades{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;position:relative;z-index:1;font-size:15px;max-width:62%}
+.grades li{display:flex;justify-content:space-between;border-bottom:2px solid rgb(31 26 23 / .15);padding:4px 0}
+.grades b{font-family:var(--font-display);font-weight:700}
+.grades .risk b{background:var(--color-text);color:var(--t-green);border-radius:999px;padding:0 8px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:999px;background:var(--color-text);color:#fff;padding:10px 20px;cursor:pointer;align-self:flex-start;position:relative;z-index:1;transition:transform var(--duration-base) var(--ease-out)}
+.btn:hover{transform:scale(1.05)}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+@media (max-width:1000px){.mosaic{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.mosaic{grid-template-columns:1fr;grid-auto-rows:auto}.w2,.h2{grid-column:auto;grid-row:auto}.tile{min-height:200px}.sched,.grades{max-width:none}.tile svg.art{opacity:.35}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo"><span></span>Бауманка · ЛК</span>
+  <nav aria-label="Разделы"><a href="#" aria-current="page">Главная</a><a href="#">Расписание</a><a href="#">Рейтинг</a><a href="#">Сервисы</a></nav>
+  <span>Алина · ИУ7-31Б</span>
+</header>
+
+<section class="hello">
+  <h1>Алина, сегодня <span class="pill">5 пар</span> и сессия через 29 дней</h1>
+  <p>Понедельник, 14 декабря · 16-я неделя, знаменатель</p>
+</section>
+
+<main class="mosaic">
+  <section class="tile blue w2 h2" aria-labelledby="t1">
+    <div><h2 id="t1">Расписание</h2><p class="k">Сейчас — дискретка в 502ю</p>
+      <ul class="sched">
+        <li><time>08:30</time><span>Матанализ</span><span>218л</span></li>
+        <li class="now"><time>10:15</time><span><b>Дискретная математика</b></span><span>502ю</span></li>
+        <li><time>12:00</time><span>ТиСД, лаба</span><span>306л</span></li>
+        <li><time>13:50</time><span>Физика</span><span>501ю</span></li>
+        <li><time>15:40</time><span>Иностранный</span><span>412</span></li>
+      </ul>
+    </div>
+    <svg class="art" viewBox="0 0 200 200" aria-hidden="true"><circle cx="110" cy="110" r="80" fill="#ffcf3d"/><circle cx="110" cy="110" r="62" fill="#fff7ec"/><path d="M110 64v46l30 20" stroke="#1f1a17" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="88" cy="96" r="5" fill="#1f1a17"/><circle cx="132" cy="96" r="5" fill="#1f1a17"/></svg>
+  </section>
+
+  <section class="tile green w2" aria-labelledby="t2">
+    <h2 id="t2">Рейтинг 73,3</h2>
+    <ul class="grades">
+      <li><span>ТиСД</span><b>91</b></li><li><span>Ин. яз.</span><b>82</b></li>
+      <li><span>Матан</span><b>78</b></li><li><span>Электро</span><b>70</b></li>
+      <li><span>Дискретка</span><b>64</b></li><li class="risk"><span>Физика</span><b>55</b></li>
+    </ul>
+    <svg class="art" viewBox="0 0 200 160" aria-hidden="true" style="width:36%"><rect x="20" y="100" width="40" height="60" rx="8" fill="#fff7ec"/><rect x="70" y="60" width="40" height="100" rx="8" fill="#ffcf3d"/><rect x="120" y="20" width="40" height="140" rx="8" fill="#1f1a17"/><circle cx="140" cy="10" r="10" fill="#ff8fb8"/></svg>
+  </section>
+
+  <a class="tile pink" href="#">
+    <div><p class="k">Горит</p><h2>ЛР № 5 по ТиСД</h2></div>
+    <p class="big">16.12</p>
+  </a>
+
+  <a class="tile yellow" href="#">
+    <div><p class="k">Скоро</p><h2>РК-2 по дискретке</h2></div>
+    <p class="big">17.12</p>
+  </a>
+
+  <a class="tile orange" href="#">
+    <h2>Сессия</h2>
+    <p class="k">12.01 матанализ<br>16.01 физика<br>21.01 дискретка</p>
+    <svg class="art" viewBox="0 0 200 200" aria-hidden="true" style="width:42%"><path d="M100 20l24 56h60l-48 36 18 60-54-36-54 36 18-60-48-36h60z" fill="#fff7ec"/><circle cx="86" cy="106" r="6" fill="#1f1a17"/><circle cx="114" cy="106" r="6" fill="#1f1a17"/></svg>
+  </a>
+
+  <a class="tile lilac" href="#">
+    <h2>Библиотека</h2>
+    <p class="k">2 книги · вернуть до 30.12</p>
+    <svg class="art" viewBox="0 0 200 200" aria-hidden="true" style="width:46%"><rect x="30" y="60" width="36" height="130" rx="6" fill="#ff7a3d"/><rect x="72" y="40" width="36" height="150" rx="6" fill="#fff7ec"/><rect x="118" y="70" width="36" height="120" rx="6" fill="#1f1a17" transform="rotate(12 136 130)"/></svg>
+  </a>
+
+
+  <section class="tile cream w2" aria-labelledby="t3">
+    <div><h2 id="t3">Справка об обучении готова</h2><p class="k" style="margin-top:8px">Забрать в каб. 345 ГУК до 18:00</p></div>
+    <button class="btn">Заказать другую справку</button>
+    <svg class="art" viewBox="0 0 200 200" aria-hidden="true" style="width:30%"><rect x="40" y="20" width="120" height="160" rx="14" fill="#fff" stroke="#1f1a17" stroke-width="6"/><path d="M66 70h68M66 96h68M66 122h40" stroke="#1f1a17" stroke-width="8" stroke-linecap="round"/><circle cx="140" cy="150" r="22" fill="#2fb67a"/></svg>
+  </section>
+
+  <a class="tile teal" href="#">
+    <h2>Стипендия</h2>
+    <p class="big" style="font-size:clamp(2rem,3.4vw,3rem)">4 100 ₽</p>
+    <p class="k">следующая 25.12</p>
+  </a>
+  <a class="tile pink" href="#" style="background:#ffd3e3">
+    <h2>Общежитие</h2>
+    <p class="k">Оплата за декабрь внесена</p>
+    <svg class="art" viewBox="0 0 200 200" aria-hidden="true" style="width:44%"><path d="M30 100l70-60 70 60v90H30z" fill="#4f6bff"/><rect x="84" y="130" width="32" height="60" fill="#ffcf3d"/><rect x="50" y="110" width="24" height="24" fill="#fff7ec"/><rect x="126" y="110" width="24" height="24" fill="#fff7ec"/></svg>
+  </a>
+
+  <a class="tile green w2" href="#" style="background:#bdebd2">
+    <h2>Физкультура</h2>
+    <p class="k">Зачтено 14 из 16 занятий</p>
+    <svg class="art" viewBox="0 0 200 200" aria-hidden="true" style="width:40%"><circle cx="100" cy="100" r="70" fill="#ff7a3d"/><path d="M30 100h140M100 30v140M50 50c30 30 30 70 0 100M150 50c-30 30-30 70 0 100" stroke="#1f1a17" stroke-width="6" fill="none"/></svg>
+  </a>
+</main>
+</body>
+</html>
